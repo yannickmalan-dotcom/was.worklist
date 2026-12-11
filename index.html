@@ -1,4 +1,12 @@
-<!-- ... existing code ... -->
+<div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Worklist opérationnelle</span>
+            <span class="text-slate-300 dark:text-slate-600">•</span>
+            <button
+              id="backupStatusBadge"
+              onclick="exportJSON()"
+              title="Cliquer pour télécharger une sauvegarde JSON maintenant"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold transition-colors"
+            ></button>
             <button
               id="cloudStatusBadge"
               onclick="openCloudModal()"
@@ -140,7 +148,8 @@
 
     function isHostedOnWeb() {
       try {
-        return window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        const proto = String(window.location.protocol || '').toLowerCase();
+        return proto === 'http:' || proto === 'https:';
       } catch (e) {
         return false;
       }
@@ -194,6 +203,19 @@
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', ro);
       });
+
+      const viewContainer = document.getElementById('tableViewContainer');
+      if (viewContainer) {
+        viewContainer.querySelectorAll('form[onsubmit^="quickAddTask"]').forEach(form => {
+          form.classList.toggle('hidden', ro);
+        });
+        viewContainer.querySelectorAll('button[onclick^="archiveDoneInFolder"], button[onclick^="openFolderModal"], button[onclick^="openDeleteFolderModal"], button[onclick^="askDeleteTask"]').forEach(btn => {
+          btn.classList.toggle('hidden', ro);
+        });
+        viewContainer.querySelectorAll('tr[draggable="true"]').forEach(tr => {
+          tr.setAttribute('draggable', ro ? 'false' : 'true');
+        });
+      }
     }
 
     function toggleReadOnlyAdminModal() {
