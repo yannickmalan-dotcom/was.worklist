@@ -1,0 +1,3420 @@
+<!DOCTYPE html>
+<html lang="fr" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worklist SG — Services Généraux 2026–2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          keyframes: {
+            pop: {
+              '0%': { opacity: '0', transform: 'scale(0.96) translateY(6px)' },
+              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+            },
+            toastIn: {
+              '0%': { opacity: '0', transform: 'translateY(14px) scale(0.96)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+            }
+          },
+          animation: {
+            pop: 'pop 0.16s ease-out',
+            toastIn: 'toastIn 0.2s ease-out',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
+    .drag-over-folder {
+      outline: 2px dashed #6366f1;
+      outline-offset: 3px;
+      background-color: rgba(99, 102, 241, 0.04);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      header,
+      main,
+      #toastContainer,
+      #confettiCanvas,
+      #taskModal,
+      #folderModal,
+      #deleteFolderModal,
+      #categoriesModal,
+      #providerModal,
+      #confirmModal,
+      #cloudModal,
+      #recurrenceModal,
+      .no-print {
+        display: none !important;
+      }
+      #reportModal {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #reportModalCard {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #reportContent {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0F111A] dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-[#141724]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-[#262A3D]">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Editable Workspace Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-sky-500 text-white flex items-center justify-center font-extrabold text-sm shadow-md shadow-indigo-500/20 shrink-0">
+          SG
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1
+              id="workspaceTitleDisplay"
+              onclick="startEditWorkspaceTitle()"
+              title="Cliquer pour renommer l'espace de travail"
+              class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+            >Services Généraux 2026–2027</h1>
+            <button
+              id="workspaceTitleEditBtn"
+              onclick="startEditWorkspaceTitle()"
+              title="Renommer"
+              class="p-1 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-[#23273A] transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+            <input
+              id="workspaceTitleInput"
+              type="text"
+              onblur="commitWorkspaceTitle()"
+              onkeydown="if(event.key==='Enter'){this.blur();} else if(event.key==='Escape'){cancelEditWorkspaceTitle();}"
+              class="hidden px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0F111A] border border-indigo-400 text-base sm:text-lg font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            />
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Worklist opérationnelle</span>
+            <span class="text-slate-300 dark:text-slate-600">•</span>
+            <button
+              id="backupStatusBadge"
+              onclick="exportJSON()"
+              title="Cliquer pour télécharger une sauvegarde JSON maintenant"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold transition-colors"
+            ></button>
+            <button
+              id="cloudStatusBadge"
+              onclick="openCloudModal()"
+              title="Configurer ou vérifier la synchronisation Cloud Google Drive"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold transition-colors cursor-pointer"
+            ></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button
+          onclick="openTaskModal()"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20 transition-colors"
+        >
+          <span>+</span>
+          <span>Nouvelle tâche</span>
+        </button>
+
+        <button
+          id="cloudHeaderBtn"
+          onclick="openCloudModal()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 dark:hover:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/60 transition-colors"
+          title="Synchronisation automatique Cloud (Google Drive)"
+        >
+          <span>☁️</span>
+          <span class="hidden sm:inline">Cloud Sync</span>
+        </button>
+
+        <button
+          onclick="openReportModal()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 transition-colors"
+          title="Générer un compte-rendu Direction imprimable en PDF"
+        >
+          <span>📄</span>
+          <span class="hidden md:inline">CR Direction / PDF</span>
+        </button>
+
+        <button
+          onclick="exportICS()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-[#1E2235] dark:hover:bg-[#272C44] text-slate-700 dark:text-slate-200 transition-colors"
+          title="Exporter les échéances actives vers un fichier calendrier .ics"
+        >
+          <span>📅</span>
+          <span class="hidden lg:inline">.ics</span>
+        </button>
+
+        <button
+          onclick="exportCSV()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-[#1E2235] dark:hover:bg-[#272C44] text-slate-700 dark:text-slate-200 transition-colors"
+          title="Exporter toutes les tâches au format CSV (Excel / Sheets)"
+        >
+          <span>📊</span>
+          <span class="hidden lg:inline">CSV</span>
+        </button>
+
+        <div class="relative flex items-center gap-1">
+          <button
+            onclick="exportJSON()"
+            class="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-[#1E2235] dark:hover:bg-[#272C44] text-slate-700 dark:text-slate-200 transition-colors"
+            title="Sauvegarder toute la Worklist (JSON)"
+          >
+            <span>💾</span>
+            <span class="hidden xl:inline">JSON</span>
+          </button>
+          <button
+            onclick="document.getElementById('importJsonInput').click()"
+            class="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-[#1E2235] dark:hover:bg-[#272C44] text-slate-700 dark:text-slate-200 transition-colors"
+            title="Importer une sauvegarde JSON"
+          >
+            <span>📂</span>
+            <span class="hidden xl:inline">Importer</span>
+          </button>
+          <input id="importJsonInput" type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+        </div>
+
+        <button
+          id="themeToggleBtn"
+          onclick="toggleTheme()"
+          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1E2235] dark:hover:bg-[#272C44] text-slate-600 dark:text-amber-300 transition-colors"
+          title="Basculer mode clair / sombre"
+        >
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-[1480px] mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
+    <section id="kpiGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"></section>
+
+    <section class="flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-[#181B28] border border-slate-200/80 dark:border-[#262A3D]">
+        <button id="tabTableBtn" onclick="setView('table')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
+          📋 Tableau
+        </button>
+        <button id="tabProvidersBtn" onclick="setView('providers')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
+          🏢 Prestataires
+        </button>
+      </div>
+
+      <div id="tableHeaderActions" class="flex items-center gap-2 flex-wrap">
+        <button
+          onclick="openFolderModal()"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#181B28] hover:bg-indigo-50 dark:hover:bg-[#23273A] text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60 shadow-xs transition-colors"
+        >
+          <span>📁</span>
+          <span>+ Nouveau dossier</span>
+        </button>
+        <button
+          onclick="openCategoriesModal()"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#181B28] hover:bg-slate-100 dark:hover:bg-[#23273A] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#262A3D] shadow-xs transition-colors"
+        >
+          <span>🏷️</span>
+          <span>Gérer les catégories</span>
+        </button>
+      </div>
+
+      <div id="providerHeaderActions" class="hidden items-center gap-2">
+        <button
+          onclick="openProviderModal()"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors"
+        >
+          <span>+</span>
+          <span>Nouveau prestataire</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="tableToolbar" class="bg-white dark:bg-[#181B28] border border-slate-200/80 dark:border-[#262A3D] rounded-2xl p-3.5 shadow-xs flex flex-col gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="relative flex-1 min-w-[210px]">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+          <input
+            id="searchInput"
+            type="text"
+            oninput="state.search = this.value; renderTableView();"
+            placeholder="Rechercher une tâche, un prestataire, un référent, une note..."
+            class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+          />
+        </div>
+
+        <select id="filterCategory" onchange="state.filterCategory = this.value; renderTableView();" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+          <option value="">Toutes catégories</option>
+        </select>
+
+        <select id="filterStatus" onchange="state.filterStatus = this.value; renderTableView();" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+          <option value="">Tous statuts</option>
+        </select>
+
+        <select id="filterPriority" onchange="state.filterPriority = this.value; renderTableView();" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+          <option value="">Toutes priorités</option>
+        </select>
+
+        <select id="filterProvider" onchange="state.filterProvider = this.value; renderTableView();" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+          <option value="">Tous prestataires</option>
+        </select>
+
+        <button
+          id="resetFiltersBtn"
+          onclick="resetFilters()"
+          class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 transition-colors"
+        >
+          ✕ Réinitialiser
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-[#23273A]">
+        <div id="expressPillsContainer" class="flex flex-wrap items-center gap-1.5"></div>
+        <div id="sortInfoBadge" class="text-[11px] font-medium text-slate-400"></div>
+      </div>
+    </section>
+
+    <section id="tableViewContainer" class="flex flex-col gap-5"></section>
+    <section id="providersViewContainer" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+  </main>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ==================== MODAL: CREATE / EDIT TASK ==================== -->
+  <div id="taskModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[2px]">
+    <div class="bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col animate-pop overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200/80 dark:border-[#262A3D] flex items-center justify-between">
+        <div>
+          <h3 id="taskModalTitle" class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Nouvelle tâche</h3>
+          <p id="taskModalSub" class="text-xs text-slate-500 dark:text-slate-400">Renseignez les détails opérationnels de votre chantier.</p>
+        </div>
+        <button onclick="closeTaskModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-[#23273A]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="taskForm" onsubmit="saveTaskForm(event)" class="p-6 overflow-y-auto flex flex-col gap-4">
+        <input type="hidden" id="fTaskId" />
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Sujet / Tâche *</label>
+          <input id="fTitle" type="text" required placeholder="Ex. Remplacement ouvrant désenfumage" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Dossier</label>
+            <select id="fFolder" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Catégorie</label>
+              <button type="button" onclick="toggleInlineNewCat()" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">+ Nouvelle</button>
+            </div>
+            <select id="fCategory" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
+            <div id="inlineNewCatBox" class="hidden mt-2 flex items-center gap-1.5">
+              <input id="inlineNewCatName" type="text" placeholder="Nom de la catégorie" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0F111A] border border-indigo-300 text-xs focus:outline-none" />
+              <input id="inlineNewCatColor" type="color" value="#6366f1" class="w-8 h-7 rounded cursor-pointer border-0 bg-transparent" />
+              <button type="button" onclick="createInlineCategory()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">OK</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Priorité</label>
+            <select id="fPriority" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Statut</label>
+            <select id="fStatus" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">🔄 Récurrence</label>
+            <select id="fRecurrence" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              <option value="none">Aucune</option>
+              <option value="monthly">Mensuelle (+1 mois)</option>
+              <option value="quarterly">Trimestrielle (+3 mois)</option>
+              <option value="semiannual">Semestrielle (+6 mois)</option>
+              <option value="annual">Annuelle (+1 an)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Échéance</label>
+            <input id="fDueDate" type="date" onchange="updateModalCalendarBtnState()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Heure (optionnel)</label>
+            <input id="fDueTime" type="time" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">💶 Budget / Devis (€ HT)</label>
+            <input id="fBudget" type="number" min="0" step="any" placeholder="Ex. 210" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/50 flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-sky-900 dark:text-sky-200 cursor-pointer select-none">
+            <input id="fOpenCalendarOnSave" type="checkbox" class="accent-sky-600 rounded" />
+            <span>Ouvrir Google Agenda (principal) après enregistrement</span>
+          </label>
+          <button
+            type="button"
+            id="modalAddCalendarBtn"
+            onclick="openGoogleCalendarFromModal()"
+            class="px-3 py-1.5 rounded-lg bg-white dark:bg-[#181B28] hover:bg-sky-100 dark:hover:bg-sky-900/50 border border-sky-200 dark:border-sky-700 text-sky-700 dark:text-sky-300 text-xs font-semibold transition-colors"
+          >
+            📅 Ajouter à Google Agenda
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Référent interne</label>
+            <input id="fOwner" type="text" placeholder="Ex. Interne, Vincent, David..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Prestataire</label>
+            <input id="fProvider" list="providersDatalist" type="text" placeholder="Ex. Constructa, Desautel..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+            <datalist id="providersDatalist"></datalist>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200/80 dark:border-[#262A3D]">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">☑️ Sous-tâches / Étapes</label>
+            <span id="modalSubtasksCount" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">0/0</span>
+          </div>
+          <div id="modalSubtasksList" class="flex flex-col gap-1.5 mb-2"></div>
+          <div class="flex items-center gap-2">
+            <input
+              id="newSubtaskInput"
+              type="text"
+              placeholder="Ajouter une étape (ex. Devis validé, BC envoyé)..."
+              onkeydown="if(event.key==='Enter'){event.preventDefault(); addModalSubtask();}"
+              class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            />
+            <button type="button" onclick="addModalSubtask()" class="px-3 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-950/60 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition-colors">
+              + Ajouter
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Prochaine action &amp; Notes</label>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="openGoogleCalendarFollowUpFromModal()"
+                class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-[11px] font-semibold transition-colors"
+                title="Planifier un rappel de relance dans votre Google Agenda principal"
+              >
+                📅 Relance Agenda
+              </button>
+              <button
+                type="button"
+                onclick="insertFollowUpStamp()"
+                class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold transition-colors"
+              >
+                + Relance aujourd'hui
+              </button>
+            </div>
+          </div>
+          <textarea id="fNotes" rows="3" placeholder="Prochaine étape datée, références devis, historique..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200/80 dark:border-[#262A3D]">
+          <div class="flex items-center gap-2">
+            <button type="button" id="modalDuplicateTaskBtn" onclick="duplicateCurrentModalTask()" class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#23273A] text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
+              📋 Dupliquer
+            </button>
+            <button type="button" id="modalDeleteTaskBtn" onclick="deleteCurrentModalTask()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold transition-colors">
+              🗑️ Supprimer
+            </button>
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#23273A]">Annuler</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition-colors">Enregistrer</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE / EDIT FOLDER ==================== -->
+  <div id="folderModal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[2px]">
+    <div class="bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] rounded-2xl shadow-2xl max-w-md w-full animate-pop overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200/80 dark:border-[#262A3D] flex items-center justify-between">
+        <h3 id="folderModalTitle" class="font-bold text-base text-slate-900 dark:text-white">Nouveau dossier</h3>
+        <button onclick="closeFolderModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-[#23273A]">✕</button>
+      </div>
+      <form onsubmit="saveFolderForm(event)" class="p-6 flex flex-col gap-4">
+        <input type="hidden" id="fFolderId" />
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Nom du dossier *</label>
+          <input id="fFolderName" type="text" required placeholder="Ex. Chantiers 2027" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Couleur du dossier</label>
+          <div id="folderColorSwatches" class="flex flex-wrap gap-2 mb-2"></div>
+          <input id="fFolderColor" type="color" value="#6366f1" class="w-12 h-8 rounded cursor-pointer border border-slate-200 dark:border-[#262A3D] bg-transparent" />
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+          <input id="fFolderIsArchive" type="checkbox" class="accent-indigo-600 rounded" />
+          <span>Considérer comme dossier d'archives (exclu du budget actif)</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeFolderModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#23273A]">Annuler</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DELETE FOLDER (WITH REASSIGN) ==================== -->
+  <div id="deleteFolderModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[2px]">
+    <div class="bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] rounded-2xl shadow-2xl max-w-md w-full p-6 animate-pop flex flex-col gap-4">
+      <div>
+        <h3 class="font-bold text-base text-slate-900 dark:text-white">Supprimer ce dossier ?</h3>
+        <p id="deleteFolderDesc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+      </div>
+      <div id="deleteFolderReassignBox" class="hidden flex-col gap-2">
+        <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Que faire des tâches de ce dossier ?</label>
+        <select id="deleteFolderTargetSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm"></select>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeDeleteFolderModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#23273A]">Annuler</button>
+        <button onclick="confirmDeleteFolder()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Supprimer le dossier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MANAGE CATEGORIES ==================== -->
+  <div id="categoriesModal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[2px]">
+    <div class="bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] rounded-2xl shadow-2xl max-w-lg w-full max-h-[85vh] flex flex-col animate-pop overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200/80 dark:border-[#262A3D] flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white">🏷️ Gérer les catégories</h3>
+        <button onclick="closeCategoriesModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-[#23273A]">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto flex flex-col gap-4">
+        <form onsubmit="addCategoryFromModal(event)" class="flex items-center gap-2">
+          <input id="newCatNameInput" type="text" required placeholder="Nouvelle catégorie (ex. Flotte auto, Ménage...)" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          <input id="newCatColorInput" type="color" value="#8b5cf6" class="w-10 h-9 rounded-lg cursor-pointer border border-slate-200 dark:border-[#262A3D] bg-transparent" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Ajouter</button>
+        </form>
+        <div id="categoriesListContainer" class="flex flex-col gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE / EDIT PROVIDER ==================== -->
+  <div id="providerModal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[2px]">
+    <div class="bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] rounded-2xl shadow-2xl max-w-lg w-full animate-pop overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200/80 dark:border-[#262A3D] flex items-center justify-between">
+        <h3 id="providerModalTitle" class="font-bold text-base text-slate-900 dark:text-white">Nouveau prestataire</h3>
+        <button onclick="closeProviderModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-[#23273A]">✕</button>
+      </div>
+      <form onsubmit="saveProviderForm(event)" class="p-6 flex flex-col gap-3.5">
+        <input type="hidden" id="pId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Nom *</label>
+            <input id="pName" type="text" required placeholder="Ex. Desautel" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Domaine</label>
+            <input id="pDomain" type="text" placeholder="Ex. Sécurité incendie" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">✉️ Email (relance Gmail)</label>
+            <input id="pEmail" type="email" placeholder="contact@prestataire.fr" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Téléphone / Contact</label>
+            <input id="pContact" type="text" placeholder="01 23 45 67 89 / Interlocuteur" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Échéances &amp; Notes contrat</label>
+          <textarea id="pNotes" rows="3" placeholder="Contrat annuel, dates de renouvellement, identifiants..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeProviderModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#23273A]">Annuler</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXECUTIVE REPORT / PDF ==================== -->
+  <div id="reportModal" class="fixed inset-0 z-[82] hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[2px]">
+    <div id="reportModalCard" class="bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col animate-pop overflow-hidden">
+      <div class="no-print px-6 py-4 border-b border-slate-200/80 dark:border-[#262A3D] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">📄 Compte-rendu Direction</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Synthèse prête à imprimer ou exporter en PDF pour vos points de suivi.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+            🖨️ Imprimer / Enregistrer PDF
+          </button>
+          <button onclick="closeReportModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-[#23273A]">✕</button>
+        </div>
+      </div>
+      <div id="reportContent" class="p-6 overflow-y-auto text-slate-800 dark:text-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RECURRENCE NEXT OCCURRENCE ==================== -->
+  <div id="recurrenceModal" class="fixed inset-0 z-[84] hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[2px]">
+    <div class="bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] rounded-2xl shadow-2xl max-w-md w-full p-6 animate-pop flex flex-col gap-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-lg shrink-0">🔄</div>
+        <div>
+          <h3 class="font-bold text-base text-slate-900 dark:text-white">Créer la prochaine occurrence ?</h3>
+          <p id="recurrenceModalDesc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Nouvelle échéance proposée</label>
+        <input id="recurrenceNextDateInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-sm" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeRecurrenceModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#23273A]">Non merci</button>
+        <button onclick="confirmCreateNextOccurrence()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Créer l'occurrence</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GENERIC CONFIRM ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[2px]">
+    <div class="bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] rounded-2xl shadow-2xl max-w-md w-full p-6 animate-pop flex flex-col gap-4">
+      <div>
+        <h3 id="confirmModalTitle" class="font-bold text-base text-slate-900 dark:text-white">Confirmer la suppression</h3>
+        <p id="confirmModalDesc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#23273A]">Annuler</button>
+        <button id="confirmActionBtn" onclick="executeConfirmAction()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FULL CLOUD SYNC (GOOGLE DRIVE) ==================== -->
+  <div id="cloudModal" class="fixed inset-0 z-[86] hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[2px]">
+    <div class="bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col animate-pop overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200/80 dark:border-[#262A3D] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-300 flex items-center justify-center text-lg">☁️</div>
+          <div>
+            <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Sauvegarde automatique Full Cloud</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Synchronisez votre Worklist en temps réel sur votre Google Drive (PC ↔ Mac).</p>
+          </div>
+        </div>
+        <button onclick="closeCloudModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-[#23273A]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex flex-col gap-4">
+        <!-- Sandbox / Preview Iframe Warning -->
+        <div id="cloudIframeWarning" class="hidden p-3.5 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs leading-relaxed">
+          <strong>⚠️ Mode Aperçu détecté :</strong> L'aperçu intégré bloque souvent les requêtes vers Google Drive (<code class="font-mono">Failed to fetch</code>). Pour utiliser Cloud Sync au quotidien, <strong>téléchargez le fichier <code class="font-mono">worklist-sg.html</code></strong> et ouvrez-le directement dans Chrome ou Safari !
+        </div>
+
+        <div id="cloudModalStatusBox" class="p-3.5 rounded-xl border text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2"></div>
+
+        <form onsubmit="saveCloudSettings(event)" class="flex flex-col gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">URL de l'application Web Google Apps Script (doit finir par /exec)</label>
+            <input
+              id="cloudUrlInput"
+              type="url"
+              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+            />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Clé secrète personnelle (sécurité)</label>
+              <button type="button" onclick="regenerateCloudToken()" class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline">🔄 Générer une nouvelle clé</button>
+            </div>
+            <input
+              id="cloudTokenInput"
+              type="text"
+              oninput="updateAppsScriptPreview()"
+              placeholder="Votre mot de passe secret"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+            />
+            <p class="text-[11px] text-slate-400 mt-1">Cette clé est intégrée dans le script ci-dessous pour empêcher tout accès non autorisé à votre fichier Drive.</p>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+            <input id="cloudAutoSyncInput" type="checkbox" checked class="accent-sky-600 rounded" />
+            <span>Sauvegarder automatiquement dans le Cloud après chaque modification (et recharger à l'ouverture)</span>
+          </label>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+              💾 Enregistrer &amp; Tester la synchro
+            </button>
+            <button type="button" onclick="testCloudUrlInNewTab()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-xs font-semibold transition-colors" title="Ouvre votre URL Apps Script dans un onglet pour vérifier qu'elle renvoie bien du JSON">
+              🔍 Tester le lien
+            </button>
+            <button type="button" id="cloudForcePushBtn" onclick="pushToCloud(false)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#23273A] dark:hover:bg-[#2D324A] text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
+              ⬆️ Envoyer
+            </button>
+            <button type="button" id="cloudForcePullBtn" onclick="pullFromCloud(false, false)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#23273A] dark:hover:bg-[#2D324A] text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
+              ⬇️ Charger
+            </button>
+            <button type="button" id="cloudDisconnectBtn" onclick="disconnectCloud()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 text-xs font-semibold transition-colors ml-auto">
+              Déconnecter
+            </button>
+          </div>
+        </form>
+
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200/80 dark:border-[#262A3D] flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100">🛠️ Mise en place unique sur votre Google Drive (2 min)</h4>
+            <button type="button" onclick="copyAppsScript()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+              <span>📋 Copier le script Apps Script</span>
+            </button>
+          </div>
+
+          <ol class="list-decimal list-inside text-xs text-slate-600 dark:text-slate-300 flex flex-col gap-1.5 leading-relaxed">
+            <li>Ouvrez <a href="https://script.google.com/home/start" target="_blank" rel="noopener noreferrer" class="text-sky-600 dark:text-sky-400 font-semibold underline">script.google.com</a> et cliquez sur <strong>Nouveau projet</strong>.</li>
+            <li>Remplacez tout le contenu par le script ci-dessous (votre clé secrète y est déjà insérée) puis cliquez sur <strong>Enregistrer</strong>.</li>
+            <li>Cliquez en haut à droite sur <strong>Déployer &gt; Nouveau déploiement</strong>, choisissez le type <strong>Application Web</strong>.</li>
+            <li>Réglez <em>Exécuter en tant que</em> sur <strong>Moi</strong> et <em>Qui a accès</em> sur <strong>Tout le monde</strong> (si votre compte pro ne propose pas « Tout le monde », utilisez un compte Gmail perso), puis validez les autorisations Google Drive.</li>
+            <li>Copiez l'<strong>URL de l'application Web</strong> (qui finit par <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-[#23273A]">/exec</code>) et collez-la dans le champ tout en haut.</li>
+          </ol>
+
+          <pre id="appsScriptCodePreview" class="p-3 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto max-h-52 leading-relaxed select-all"></pre>
+
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            <strong>Astuce diagnostic :</strong> cliquez sur <strong>🔍 Tester le lien</strong>. Si le nouvel onglet affiche <code class="font-mono">{"ok":true,...}</code>, votre script Drive fonctionne parfaitement ! S'il affiche une page de connexion Google, repassez « Qui a accès » sur <strong>Tout le monde</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & METADATA
+    // =========================================================================
+    const STORAGE_KEY = 'worklist_sg_v5_data';
+    const LEGACY_KEYS = ['worklist_sg_v4_data', 'worklist_sg_v3_data'];
+    const THEME_KEY = 'worklist_sg_v3_theme';
+    const CLOUD_CONFIG_KEY = 'worklist_sg_cloud_config_v1';
+
+    const STATUSES = [
+      { id: 'À faire', label: 'À faire', bg: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100', bar: '#94a3b8', order: 1 },
+      { id: 'En cours', label: 'En cours', bg: 'bg-sky-500 text-white', bar: '#0ea5e9', order: 2 },
+      { id: 'En attente', label: 'En attente', bg: 'bg-amber-500 text-white', bar: '#f59e0b', order: 3 },
+      { id: 'À vérifier', label: 'À vérifier', bg: 'bg-violet-500 text-white', bar: '#8b5cf6', order: 4 },
+      { id: 'Terminé', label: 'Terminé', bg: 'bg-emerald-500 text-white', bar: '#10b981', order: 5 }
+    ];
+
+    const PRIORITIES = [
+      { id: 'P1 - Urgent', short: 'P1 Urgent', bg: 'bg-rose-600 text-white', order: 1 },
+      { id: 'P2 - Prioritaire', short: 'P2 Prioritaire', bg: 'bg-orange-500 text-white', order: 2 },
+      { id: 'P3 - Normal', short: 'P3 Normal', bg: 'bg-indigo-500 text-white', order: 3 },
+      { id: 'P4 - Basse', short: 'P4 Basse', bg: 'bg-slate-400 text-white dark:bg-slate-600', order: 4 }
+    ];
+
+    const RECURRENCE_LABELS = {
+      none: '',
+      monthly: 'Mensuel',
+      quarterly: 'Trimestriel',
+      semiannual: 'Semestriel',
+      annual: 'Annuel'
+    };
+
+    const FOLDER_PRESET_COLORS = [
+      '#6366f1', '#0ea5e9', '#10b981', '#f59e0b',
+      '#ec4899', '#8b5cf6', '#ef4444', '#64748b'
+    ];
+
+    const DEFAULT_DATA = {
+      workspaceTitle: 'Services Généraux 2026–2027',
+      lastBackupAt: null,
+      updatedAt: null,
+      folders: [
+        { id: 'f-active', name: 'Actif 2026–2027', color: '#6366f1', collapsed: false, isArchive: false },
+        { id: 'f-reliquat', name: 'À vérifier — Reliquat 2025', color: '#f59e0b', collapsed: false, isArchive: false },
+        { id: 'f-archive', name: 'Archives Terminées', color: '#10b981', collapsed: true, isArchive: true }
+      ],
+      categories: [
+        { id: 'cat-secu', name: 'Sécurité & Accès', color: '#ef4444' },
+        { id: 'cat-it', name: 'IT & Équipements', color: '#3b82f6' },
+        { id: 'cat-locaux', name: 'Locaux & Maintenance', color: '#10b981' },
+        { id: 'cat-achats', name: 'Achats & Vie de bureau', color: '#a855f7' }
+      ],
+      providers: [
+        { id: 'prov-1', name: 'Constructa', domain: 'Gestion bâtiment, accès, désenfumage', email: '', contact: 'Bailleur / Gestionnaire site', notes: 'Porte secours 45 + ouvrant désenfumage (Déc. 2026 / Janv. 2027) ; travaux cave planchers bas ; contrat annuel Velux 5e (210 € HT).' },
+        { id: 'prov-2', name: 'Bureau Véritas', domain: 'Contrôles réglementaires électriques', email: '', contact: 'Organisme de contrôle', notes: 'Vérification périodique Q18 calée le 24/12/2026 à 11h (contrôle annuel précédent le 17/12/2025).' },
+        { id: 'prov-3', name: 'Desautel', domain: 'Sécurité incendie & plans', email: '', contact: 'Fournisseur SSI / Extincteurs', notes: 'Devis plan d\'évacuation 1er étage en attente ; vérification annuelle extincteurs faite le 10/07/2026.' },
+        { id: 'prov-4', name: 'Conectia', domain: 'Alarme intrusion & vidéosurveillance', email: '', contact: 'Apps : Hik-Connect & Advisor', notes: 'Télésurveillance synchronisée ; audit vidéo 18h–10h ; accès restreints Vincent & William.' },
+        { id: 'prov-5', name: 'INFOROMU Sarl', domain: 'Bornes de recharge électrique', email: 'contact@inforomu.com', contact: '09 53 71 09 38 / 06 19 13 25 84', notes: 'Gestion des cartes de recharge électrique (email bis : inforomu@gmail.com).' },
+        { id: 'prov-6', name: 'SHI', domain: 'Matériel IT (MacBook, écrans) & Licences', email: '', contact: 'Fournisseur IT', notes: 'Renouvellement licences Office & Adobe en janvier ; budget MacBook 30 k€/an ; reprise anciens Mac.' },
+        { id: 'prov-7', name: 'IPACS', domain: 'Réseau Wi-Fi 7 & téléphonie', email: '', contact: 'Prestataire réseau', notes: 'Remplace Michel-Ange (résiliation envoyée le 02/02/2026). Wi-Fi 7 activé.' },
+        { id: 'prov-8', name: 'Bouygues Telecom', domain: 'Flotte mobile & lignes', email: '', contact: 'Code RIO : composer le 3179', notes: 'Flotte Samsung Galaxy A27 / ZFlip 7, portabilités et filtre anti-spam.' }
+      ],
+      tasks: [
+        {
+          id: 'SG-01', folderId: 'f-active', category: 'Sécurité & Accès',
+          title: 'Porte de secours 45 (porte temporaire bois)',
+          priority: 'P2 - Prioritaire', status: 'En cours', dueDate: '2027-01-31', dueTime: '',
+          owner: 'Interne', provider: 'Constructa', budget: null, recurrence: 'none', calendarAdded: false,
+          subtasks: [
+            { id: 'st-1', text: 'Dépôt dossier Urbanisme Mairie', done: true },
+            { id: 'st-2', text: 'Suivre instruction (délai 1 mois)', done: false },
+            { id: 'st-3', text: 'Coordonner pose porte temporaire bois', done: false }
+          ],
+          notes: 'Suivre instruction dossier urbanisme (délai 1 mois) et coordonner pose porte temporaire bois à pousser de l\'intérieur (Déc. 2026 ou Janv. 2027).'
+        },
+        {
+          id: 'SG-02', folderId: 'f-active', category: 'Sécurité & Accès',
+          title: 'Remplacement ouvrant désenfumage',
+          priority: 'P2 - Prioritaire', status: 'En cours', dueDate: '2027-01-31', dueTime: '',
+          owner: 'Interne', provider: 'Constructa', budget: null, recurrence: 'none', calendarAdded: false,
+          subtasks: [
+            { id: 'st-4', text: 'Valider imputation budget (Déc. 2026 ou Janv. 2027)', done: false },
+            { id: 'st-5', text: 'Planifier intervention Constructa', done: false }
+          ],
+          notes: 'Valider imputation budgétaire (Déc. 2026 ou Budget 2027 Janv. 2027) — pris en charge par Constructa.'
+        },
+        {
+          id: 'SG-03', folderId: 'f-active', category: 'Sécurité & Accès',
+          title: 'Travaux Cave — Planchers bas',
+          priority: 'P2 - Prioritaire', status: 'En attente', dueDate: '', dueTime: '',
+          owner: 'Interne', provider: 'Constructa', budget: null, recurrence: 'none', calendarAdded: false,
+          subtasks: [],
+          notes: 'Demander précisions techniques sur la nature des travaux (Syndic / Constructa) avant de donner notre accord d\'intervention.'
+        },
+        {
+          id: 'SG-04', folderId: 'f-active', category: 'Sécurité & Accès',
+          title: 'Vérifications périodiques électriques (Q18)',
+          priority: 'P3 - Normal', status: 'En cours', dueDate: '2026-12-24', dueTime: '11:00',
+          owner: 'Interne', provider: 'Bureau Véritas', budget: null, recurrence: 'annual', calendarAdded: false,
+          subtasks: [
+            { id: 'st-6', text: 'Bon de commande produit', done: true },
+            { id: 'st-7', text: 'Accueillir le contrôleur le 24/12 à 11h', done: false }
+          ],
+          notes: 'Intervention calée le jeudi 24/12/2026 à 11h00 (bon de commande produit).'
+        },
+        {
+          id: 'SG-05', folderId: 'f-active', category: 'Sécurité & Accès',
+          title: 'Refonte plan d\'évacuation 1er étage',
+          priority: 'P3 - Normal', status: 'En attente', dueDate: '', dueTime: '',
+          owner: 'Interne', provider: 'Desautel', budget: null, recurrence: 'none', calendarAdded: false,
+          subtasks: [
+            { id: 'st-8', text: 'Plan transmis à Desautel', done: true },
+            { id: 'st-9', text: 'Relancer devis Desautel', done: false },
+            { id: 'st-10', text: 'Vérifier présence extincteurs cave', done: false }
+          ],
+          notes: 'Relancer devis Desautel (plan déjà transmis) + vérifier présence extincteurs supplémentaires (cave etc.).'
+        },
+        {
+          id: 'SG-06', folderId: 'f-active', category: 'IT & Équipements',
+          title: 'Audit & équipement salles de réunion (1er / 3e / Boardroom)',
+          priority: 'P3 - Normal', status: 'En cours', dueDate: '', dueTime: '',
+          owner: 'David', provider: 'Prestataire AV', budget: null, recurrence: 'none', calendarAdded: false,
+          subtasks: [
+            { id: 'st-11', text: 'Comparer devis barres de visio sans dongle (1er & 3e)', done: false },
+            { id: 'st-12', text: 'Revoir micro Boardroom (hors Louvre / Étoile)', done: false }
+          ],
+          notes: 'Comparer devis barres de visio sans dongle (salles 1er et 3e) + revoir micro Boardroom (hors Louvre/Étoile).'
+        },
+        {
+          id: 'SG-07', folderId: 'f-reliquat', category: 'Sécurité & Accès',
+          title: 'Mise à jour du DUERP',
+          priority: 'P2 - Prioritaire', status: 'À vérifier', dueDate: '', dueTime: '',
+          owner: 'Interne', provider: 'Interne', budget: null, recurrence: 'annual', calendarAdded: false,
+          subtasks: [],
+          notes: 'Vérifier si la mise à jour initiée fin 2025 a été finalisée ou doit être clôturée.'
+        },
+        {
+          id: 'SG-08', folderId: 'f-reliquat', category: 'Locaux & Maintenance',
+          title: 'Porte d\'entrée (battant gauche)',
+          priority: 'P2 - Prioritaire', status: 'À vérifier', dueDate: '', dueTime: '',
+          owner: 'Interne', provider: 'Constructa', budget: null, recurrence: 'none', calendarAdded: false,
+          subtasks: [],
+          notes: 'Vérifier si le sujet a été résolu lors du passage ATL Fermeture / Constructa.'
+        },
+        {
+          id: 'SG-09', folderId: 'f-reliquat', category: 'Locaux & Maintenance',
+          title: 'Consolidation des échéances contrats de maintenance',
+          priority: 'P3 - Normal', status: 'À vérifier', dueDate: '', dueTime: '',
+          owner: 'Interne', provider: 'Multi-prestataires', budget: null, recurrence: 'annual', calendarAdded: false,
+          subtasks: [],
+          notes: 'Finaliser le calendrier annuel des reconductions (ERIS / Desautel / Constructa / Véritas / Conectia).'
+        },
+        { id: 'SG-10', folderId: 'f-archive', category: 'IT & Équipements', title: 'Commande de nouveaux Mac (lot 2026)', priority: 'P1 - Urgent', status: 'Terminé', dueDate: '', dueTime: '', owner: 'Vincent / David / William', provider: 'SHI', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Livraison reçue et attribuée (JOB 304073 pour les 2 bons).' },
+        { id: 'SG-11', folderId: 'f-archive', category: 'IT & Équipements', title: 'Renouvellement Licences Office & Adobe 2026', priority: 'P2 - Prioritaire', status: 'Terminé', dueDate: '2026-01-31', dueTime: '', owner: 'Interne', provider: 'SHI', budget: null, recurrence: 'annual', calendarAdded: false, subtasks: [], notes: 'Devis SHI validé — économie de 1 500 € vs 2025.' },
+        { id: 'SG-12', folderId: 'f-archive', category: 'IT & Équipements', title: 'Budget annuel achats MacBook 2026', priority: 'P2 - Prioritaire', status: 'Terminé', dueDate: '2026-02-17', dueTime: '', owner: 'Vincent', provider: 'SHI', budget: 30000, recurrence: 'annual', calendarAdded: false, subtasks: [], notes: 'Budget 30 k€ validé (12 k€ S1 + 12 k€ S2) — commande de 8 unités effectuée en janvier 2026.' },
+        { id: 'SG-13', folderId: 'f-archive', category: 'IT & Équipements', title: 'Activation Wi-Fi 7 & transition Michel-Ange', priority: 'P3 - Normal', status: 'Terminé', dueDate: '', dueTime: '', owner: 'Interne', provider: 'IPACS', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Point effectué avec IPACS et Wi-Fi 7 activé.' },
+        { id: 'SG-14', folderId: 'f-archive', category: 'Locaux & Maintenance', title: 'Sortie de contrat informatique Michel-Ange', priority: 'P1 - Urgent', status: 'Terminé', dueDate: '2026-02-02', dueTime: '', owner: 'Cassandra', provider: 'IPACS', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Lettre de résiliation préparée avec Cassandra et envoyée le 2 février.' },
+        { id: 'SG-15', folderId: 'f-archive', category: 'IT & Équipements', title: 'Échange Samsung ZFlip 7 Klara (HS)', priority: 'P1 - Urgent', status: 'Terminé', dueDate: '2026-05-20', dueTime: '', owner: 'Klara', provider: 'Bouygues Telecom', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Échange produit effectué le mercredi 20 mai.' },
+        { id: 'SG-16', folderId: 'f-archive', category: 'IT & Équipements', title: 'Revente anciens MacBook (reprise SHI)', priority: 'P3 - Normal', status: 'Terminé', dueDate: '2026-03-02', dueTime: '', owner: 'Interne', provider: 'SHI', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Devis signé le 02/03/2026 (reprise 300 à 400 € selon état).' },
+        { id: 'SG-17', folderId: 'f-archive', category: 'IT & Équipements', title: 'Écrans UltraWide 34" (Teams Admin & SI)', priority: 'P3 - Normal', status: 'Terminé', dueDate: '', dueTime: '', owner: 'David', provider: 'SHI', budget: 300, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Équipement commandé et installé (~140–150 € pièce).' },
+        { id: 'SG-18', folderId: 'f-archive', category: 'Sécurité & Accès', title: 'Exercice incendie 2026 #2', priority: 'P2 - Prioritaire', status: 'Terminé', dueDate: '2026-12-10', dueTime: '12:00', owner: 'Interne', provider: 'Interne', budget: null, recurrence: 'semiannual', calendarAdded: false, subtasks: [], notes: 'Exercice réalisé le jeudi 10 décembre à 12h + sensibilisation collaborateurs.' },
+        { id: 'SG-19', folderId: 'f-archive', category: 'Sécurité & Accès', title: 'Vérification annuelle des extincteurs', priority: 'P2 - Prioritaire', status: 'Terminé', dueDate: '2026-07-10', dueTime: '', owner: 'Interne', provider: 'Desautel', budget: null, recurrence: 'annual', calendarAdded: false, subtasks: [], notes: 'Contrôle annuel réalisé le vendredi 10 juillet.' },
+        { id: 'SG-20', folderId: 'f-archive', category: 'Sécurité & Accès', title: 'Nouvelles cartes bornes de recharge électrique', priority: 'P1 - Urgent', status: 'Terminé', dueDate: '', dueTime: '', owner: 'Interne', provider: 'INFOROMU Sarl', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Cartes activées avec INFOROMU.' },
+        { id: 'SG-21', folderId: 'f-archive', category: 'Sécurité & Accès', title: 'Mise en service auto alarme & caméra couloir 4', priority: 'P2 - Prioritaire', status: 'Terminé', dueDate: '', dueTime: '', owner: 'Interne', provider: 'Conectia', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Mise en service auto vérifiée + pose caméra couloir 4 (Studio & Armoire Influence).' },
+        { id: 'SG-22', folderId: 'f-archive', category: 'Sécurité & Accès', title: 'Envoi liste badges nouveau lecteur rue Vinaigriers', priority: 'P3 - Normal', status: 'Terminé', dueDate: '2026-11-20', dueTime: '', owner: 'Interne', provider: 'Constructa', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Liste transmise et nouveau lecteur posé autour du 20 novembre.' },
+        { id: 'SG-23', folderId: 'f-archive', category: 'Sécurité & Accès', title: 'Remplacement BAES défectueux (1er étage)', priority: 'P3 - Normal', status: 'Terminé', dueDate: '2026-05-06', dueTime: '', owner: 'Interne', provider: 'Constructa', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Défaut électrique corrigé et bloc BAES remplacé.' },
+        { id: 'SG-24', folderId: 'f-archive', category: 'Locaux & Maintenance', title: 'Validation contrat annuel Velux désenfumage 5e', priority: 'P2 - Prioritaire', status: 'Terminé', dueDate: '', dueTime: '', owner: 'Interne', provider: 'Constructa', budget: 210, recurrence: 'annual', calendarAdded: false, subtasks: [], notes: 'Prestation annuelle validée à 210 € HT.' },
+        { id: 'SG-25', folderId: 'f-archive', category: 'Locaux & Maintenance', title: 'Réparation poignée fenêtre WC hommes 4e étage', priority: 'P1 - Urgent', status: 'Terminé', dueDate: '', dueTime: '', owner: 'Interne', provider: 'Serrurier / Menuisier', budget: 150, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Poignée remplacée (coût 150 €).' },
+        { id: 'SG-26', folderId: 'f-archive', category: 'Locaux & Maintenance', title: 'Maintenance chauffage étages (passage 2e étage)', priority: 'P2 - Prioritaire', status: 'Terminé', dueDate: '2026-01-06', dueTime: '', owner: 'Interne', provider: 'Constructa', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Intervention le 6 janvier — fonctionnement amélioré.' },
+        { id: 'SG-27', folderId: 'f-archive', category: 'Achats & Vie de bureau', title: 'Refresh terrasse (Karcher & coussins extérieurs)', priority: 'P2 - Prioritaire', status: 'Terminé', dueDate: '', dueTime: '', owner: 'Interne', provider: 'La Redoute / Entretien', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Nettoyage Karcher + remplacement coussins détériorés.' },
+        { id: 'SG-28', folderId: 'f-archive', category: 'Achats & Vie de bureau', title: 'Analyse coûts bouteilles d\'eau vs fontaine réseau', priority: 'P4 - Basse', status: 'Terminé', dueDate: '', dueTime: '', owner: 'Interne', provider: 'Culligan / Achat direct', budget: 200, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Bilan chiffré : 306 € HT/mois en bouteilles vs 30 €/mois sur fontaine réseau.' },
+        { id: 'SG-29', folderId: 'f-archive', category: 'Locaux & Maintenance', title: 'Pose distributeur essuie-mains crédence évier (No Go)', priority: 'P4 - Basse', status: 'Terminé', dueDate: '2026-04-21', dueTime: '', owner: 'Interne', provider: 'Bigjack', budget: null, recurrence: 'none', calendarAdded: false, subtasks: [], notes: 'Décision No Go actée le 21/04/2026.' }
+      ]
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let data = null;
+    const state = {
+      view: 'table',
+      search: '',
+      filterCategory: '',
+      filterStatus: '',
+      filterPriority: '',
+      filterProvider: '',
+      expressFilter: '',
+      sortKey: '',
+      sortDir: 'asc',
+      draggedTaskId: null,
+      modalSubtasks: [],
+      pendingConfirmFn: null,
+      pendingDeleteFolderId: null,
+      pendingRecurrenceTaskId: null
+    };
+
+    // =========================================================================
+    // 3. DATA LOAD / NORMALIZE / SAVE
+    // =========================================================================
+    function cloneDeep(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function normalizeData(raw) {
+      const parsed = raw && typeof raw === 'object' ? cloneDeep(raw) : cloneDeep(DEFAULT_DATA);
+      parsed.workspaceTitle = parsed.workspaceTitle || 'Services Généraux 2026–2027';
+      if (typeof parsed.lastBackupAt === 'undefined') parsed.lastBackupAt = null;
+      if (typeof parsed.updatedAt === 'undefined') parsed.updatedAt = null;
+
+      if (!Array.isArray(parsed.folders) || parsed.folders.length === 0) {
+        parsed.folders = cloneDeep(DEFAULT_DATA.folders);
+      } else {
+        parsed.folders = parsed.folders.map((f, idx) => ({
+          id: f.id || ('f-' + Date.now() + '-' + idx),
+          name: f.name || 'Dossier',
+          color: f.color || '#6366f1',
+          collapsed: !!f.collapsed,
+          isArchive: typeof f.isArchive === 'boolean'
+            ? f.isArchive
+            : /archive/i.test(f.name || '')
+        }));
+      }
+
+      if (!Array.isArray(parsed.categories) || parsed.categories.length === 0) {
+        parsed.categories = cloneDeep(DEFAULT_DATA.categories);
+      } else {
+        parsed.categories = parsed.categories.map((c, idx) => ({
+          id: c.id || ('cat-' + idx),
+          name: c.name || 'Général',
+          color: c.color || '#6366f1'
+        }));
+      }
+
+      if (!Array.isArray(parsed.providers)) {
+        parsed.providers = cloneDeep(DEFAULT_DATA.providers);
+      } else {
+        parsed.providers = parsed.providers.map((p, idx) => ({
+          id: p.id || ('prov-' + idx),
+          name: p.name || 'Prestataire',
+          domain: p.domain || '',
+          email: p.email || '',
+          contact: p.contact || '',
+          notes: p.notes || ''
+        }));
+      }
+
+      const fallbackFolderId = parsed.folders[0].id;
+      parsed.tasks = (Array.isArray(parsed.tasks) ? parsed.tasks : []).map((t, idx) => {
+        const folderExists = parsed.folders.some(f => f.id === t.folderId);
+        return {
+          id: t.id || ('SG-' + String(idx + 1).padStart(2, '0')),
+          folderId: folderExists ? t.folderId : fallbackFolderId,
+          category: t.category || parsed.categories[0].name,
+          title: t.title || 'Sans titre',
+          priority: PRIORITIES.some(p => p.id === t.priority) ? t.priority : 'P3 - Normal',
+          status: STATUSES.some(s => s.id === t.status) ? t.status : 'À faire',
+          dueDate: t.dueDate || '',
+          dueTime: t.dueTime || '',
+          owner: t.owner || 'Interne',
+          provider: t.provider || '',
+          budget: (t.budget === '' || t.budget === null || typeof t.budget === 'undefined' || isNaN(Number(t.budget)))
+            ? null
+            : Number(t.budget),
+          recurrence: Object.prototype.hasOwnProperty.call(RECURRENCE_LABELS, t.recurrence) ? t.recurrence : 'none',
+          calendarAdded: !!t.calendarAdded,
+          subtasks: Array.isArray(t.subtasks)
+            ? t.subtasks.map((st, sIdx) => ({
+                id: st.id || ('st-' + Date.now() + '-' + sIdx),
+                text: st.text || '',
+                done: !!st.done
+              })).filter(st => st.text.trim() !== '')
+            : [],
+          notes: t.notes || ''
+        };
+      });
+
+      return parsed;
+    }
+
+    function loadData() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const key of LEGACY_KEYS) {
+            const legacy = localStorage.getItem(key);
+            if (legacy) {
+              raw = legacy;
+              break;
+            }
+          }
+        }
+        if (raw) {
+          data = normalizeData(JSON.parse(raw));
+          return;
+        }
+      } catch (e) {
+        console.warn('Lecture localStorage impossible:', e);
+      }
+      data = normalizeData(DEFAULT_DATA);
+    }
+
+    function saveData(skipCloud = false) {
+      if (!skipCloud) {
+        data.updatedAt = new Date().toISOString();
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn('localStorage indisponible:', e);
+      }
+      if (!skipCloud && cloudConfig.url && cloudConfig.autoSync) {
+        scheduleCloudPush();
+      }
+    }
+
+    function generateNextTaskId() {
+      let maxNum = 0;
+      data.tasks.forEach(t => {
+        const m = /^SG-(\d+)$/i.exec(t.id || '');
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      });
+      return 'SG-' + String(maxNum + 1).padStart(2, '0');
+    }
+
+    // =========================================================================
+    // 4. HELPERS (ESCAPING, DATES, CURRENCY, TOAST, CONFETTI)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDateFR(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function daysUntil(isoDate) {
+      if (!isoDate) return null;
+      const today = new Date(getTodayISO() + 'T00:00:00');
+      const target = new Date(isoDate + 'T00:00:00');
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatEuro(val) {
+      if (val === null || val === undefined || isNaN(val)) return '—';
+      return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(val) + ' €';
+    }
+
+    function getCategoryColor(catName) {
+      const found = data.categories.find(c => c.name === catName);
+      return found ? found.color : '#64748b';
+    }
+
+    function getStatusMeta(statusId) {
+      return STATUSES.find(s => s.id === statusId) || STATUSES[0];
+    }
+
+    function getPriorityMeta(prioId) {
+      return PRIORITIES.find(p => p.id === prioId) || PRIORITIES[2];
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const palette = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-indigo-600 text-white'
+      };
+      el.className = `animate-toastIn px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 ${palette[type] || palette.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Copié dans le presse-papiers !', 'success');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copié dans le presse-papiers !', 'success');
+      } catch (e) {
+        showToast('Copie impossible automatiquement', 'error');
+      }
+      ta.remove();
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#0ea5e9', '#8b5cf6'];
+      const particles = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 100,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 3 + Math.random() * 5,
+        size: 5 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.12;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 95) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
+    // 5. THEME & WORKSPACE TITLE INLINE EDITING
+    // =========================================================================
+    function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeIcon();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('themeIcon');
+      if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function renderWorkspaceTitle() {
+      const display = document.getElementById('workspaceTitleDisplay');
+      display.textContent = data.workspaceTitle;
+      document.title = data.workspaceTitle + ' — Worklist SG';
+    }
+
+    function startEditWorkspaceTitle() {
+      const display = document.getElementById('workspaceTitleDisplay');
+      const editBtn = document.getElementById('workspaceTitleEditBtn');
+      const input = document.getElementById('workspaceTitleInput');
+      display.classList.add('hidden');
+      editBtn.classList.add('hidden');
+      input.classList.remove('hidden');
+      input.value = data.workspaceTitle;
+      input.focus();
+      input.select();
+    }
+
+    function commitWorkspaceTitle() {
+      const input = document.getElementById('workspaceTitleInput');
+      const val = input.value.trim();
+      if (val && val !== data.workspaceTitle) {
+        data.workspaceTitle = val;
+        saveData();
+        showToast('Titre de l\'espace mis à jour', 'success');
+      }
+      cancelEditWorkspaceTitle();
+      renderWorkspaceTitle();
+    }
+
+    function cancelEditWorkspaceTitle() {
+      document.getElementById('workspaceTitleDisplay').classList.remove('hidden');
+      document.getElementById('workspaceTitleEditBtn').classList.remove('hidden');
+      document.getElementById('workspaceTitleInput').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. MAIN RENDERING (KPIs, BADGES, TABS, FILTERS)
+    // =========================================================================
+    function renderAll() {
+      renderWorkspaceTitle();
+      renderBackupBadge();
+      renderCloudStatus();
+      renderTabs();
+      renderKPIs();
+      renderExpressPills();
+      renderFilterDropdowns();
+      if (state.view === 'table') renderTableView();
+      else renderProvidersView();
+    }
+
+    function renderBackupBadge() {
+      const badge = document.getElementById('backupStatusBadge');
+      if (!badge) return;
+      if (!data.lastBackupAt) {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 transition-colors cursor-pointer';
+        badge.textContent = '⚠️ Sauvegarde JSON recommandée';
+        return;
+      }
+      const diffDays = Math.floor((Date.now() - new Date(data.lastBackupAt).getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays >= 14) {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 transition-colors cursor-pointer';
+        badge.textContent = `⚠️ Backup JSON : il y a ${diffDays} j`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 transition-colors cursor-pointer';
+        badge.textContent = diffDays === 0 ? '💾 Backup JSON : aujourd\'hui' : `💾 Backup JSON : il y a ${diffDays} j`;
+      }
+    }
+
+    function setView(viewName) {
+      state.view = viewName;
+      renderTabs();
+      if (viewName === 'table') renderTableView();
+      else renderProvidersView();
+    }
+
+    function renderTabs() {
+      const isTable = state.view === 'table';
+      const tabTable = document.getElementById('tabTableBtn');
+      const tabProv = document.getElementById('tabProvidersBtn');
+      const activeCls = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-[#23273A] text-indigo-700 dark:text-white shadow-xs transition-all';
+      const idleCls = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
+
+      tabTable.className = isTable ? activeCls : idleCls;
+      tabProv.className = !isTable ? activeCls : idleCls;
+
+      document.getElementById('tableHeaderActions').classList.toggle('hidden', !isTable);
+      document.getElementById('tableHeaderActions').classList.toggle('flex', isTable);
+      document.getElementById('providerHeaderActions').classList.toggle('hidden', isTable);
+      document.getElementById('providerHeaderActions').classList.toggle('flex', !isTable);
+
+      document.getElementById('tableToolbar').classList.toggle('hidden', !isTable);
+      document.getElementById('tableViewContainer').classList.toggle('hidden', !isTable);
+      document.getElementById('providersViewContainer').classList.toggle('hidden', isTable);
+      document.getElementById('providersViewContainer').classList.toggle('grid', !isTable);
+    }
+
+    function renderKPIs() {
+      const archiveFolderIds = new Set(data.folders.filter(f => f.isArchive).map(f => f.id));
+      const activeTasks = data.tasks.filter(t => !archiveFolderIds.has(t.folderId) && t.status !== 'Terminé');
+      const urgentCount = activeTasks.filter(t => t.priority === 'P1 - Urgent' || t.priority === 'P2 - Prioritaire').length;
+      const overdueOrSoonCount = activeTasks.filter(t => {
+        const d = daysUntil(t.dueDate);
+        return d !== null && d <= 14;
+      }).length;
+      const doneTotal = data.tasks.filter(t => t.status === 'Terminé').length;
+      const activeBudget = data.tasks
+        .filter(t => !archiveFolderIds.has(t.folderId) && t.budget !== null)
+        .reduce((sum, t) => sum + Number(t.budget || 0), 0);
+
+      const cards = [
+        { label: 'Chantiers ouverts', value: activeTasks.length, sub: 'Hors archives & terminés', accent: 'text-indigo-600 dark:text-indigo-400', icon: '⚡' },
+        { label: 'Prioritaires (P1 / P2)', value: urgentCount, sub: 'À traiter en priorité', accent: 'text-orange-600 dark:text-orange-400', icon: '🔥' },
+        { label: 'Échéances ≤ 14 jours', value: overdueOrSoonCount, sub: 'Retards inclus', accent: overdueOrSoonCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400', icon: '⏰' },
+        { label: 'Budget dossiers actifs', value: formatEuro(activeBudget), sub: 'Total devis € HT', accent: 'text-sky-600 dark:text-sky-400', icon: '💶' },
+        { label: 'Tâches clôturées', value: doneTotal, sub: `Sur ${data.tasks.length} au total`, accent: 'text-emerald-600 dark:text-emerald-400', icon: '✅' }
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = cards.map(c => `
+        <div class="bg-white dark:bg-[#181B28] border border-slate-200/80 dark:border-[#262A3D] rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">${c.label}</div>
+            <div class="text-xl sm:text-2xl font-extrabold mt-0.5 ${c.accent}">${c.value}</div>
+            <div class="text-[11px] text-slate-400 truncate">${c.sub}</div>
+          </div>
+          <div class="text-2xl opacity-85 shrink-0">${c.icon}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderExpressPills() {
+      const pills = [
+        { id: 'urgent', label: '🔥 P1 / P2' },
+        { id: 'soon', label: '⏰ Retards & < 14j' },
+        { id: 'waiting', label: '⏳ En attente' },
+        { id: 'dated', label: '📅 Avec échéance' }
+      ];
+      document.getElementById('expressPillsContainer').innerHTML = pills.map(p => {
+        const active = state.expressFilter === p.id;
+        return `
+          <button
+            onclick="toggleExpressFilter('${p.id}')"
+            class="px-3 py-1 rounded-full text-xs font-semibold border transition-all ${
+              active
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                : 'bg-slate-50 hover:bg-slate-100 dark:bg-[#0F111A] dark:hover:bg-[#23273A] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#262A3D]'
+            }"
+          >${p.label}</button>
+        `;
+      }).join('');
+    }
+
+    function toggleExpressFilter(id) {
+      state.expressFilter = state.expressFilter === id ? '' : id;
+      renderExpressPills();
+      renderTableView();
+    }
+
+    function renderFilterDropdowns() {
+      const catSel = document.getElementById('filterCategory');
+      catSel.innerHTML = '<option value="">Toutes catégories</option>' +
+        data.categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      catSel.value = state.filterCategory;
+
+      const statusSel = document.getElementById('filterStatus');
+      statusSel.innerHTML = '<option value="">Tous statuts</option>' +
+        STATUSES.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.label)}</option>`).join('');
+      statusSel.value = state.filterStatus;
+
+      const prioSel = document.getElementById('filterPriority');
+      prioSel.innerHTML = '<option value="">Toutes priorités</option>' +
+        PRIORITIES.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.id)}</option>`).join('');
+      prioSel.value = state.filterPriority;
+
+      const provNames = Array.from(new Set([
+        ...data.providers.map(p => p.name),
+        ...data.tasks.map(t => t.provider).filter(Boolean)
+      ])).sort((a, b) => a.localeCompare(b, 'fr'));
+
+      const provSel = document.getElementById('filterProvider');
+      provSel.innerHTML = '<option value="">Tous prestataires</option>' +
+        provNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      provSel.value = state.filterProvider;
+
+      document.getElementById('providersDatalist').innerHTML =
+        provNames.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.filterCategory = '';
+      state.filterStatus = '';
+      state.filterPriority = '';
+      state.filterProvider = '';
+      state.expressFilter = '';
+      state.sortKey = '';
+      state.sortDir = 'asc';
+      document.getElementById('searchInput').value = '';
+      renderFilterDropdowns();
+      renderExpressPills();
+      renderTableView();
+    }
+
+    function hasActiveFilters() {
+      return !!(state.search.trim() || state.filterCategory || state.filterStatus || state.filterPriority || state.filterProvider || state.expressFilter);
+    }
+
+    function taskMatchesFilters(task) {
+      if (state.filterCategory && task.category !== state.filterCategory) return false;
+      if (state.filterStatus && task.status !== state.filterStatus) return false;
+      if (state.filterPriority && task.priority !== state.filterPriority) return false;
+      if (state.filterProvider && task.provider !== state.filterProvider) return false;
+
+      if (state.expressFilter === 'urgent') {
+        if (task.priority !== 'P1 - Urgent' && task.priority !== 'P2 - Prioritaire') return false;
+        if (task.status === 'Terminé') return false;
+      } else if (state.expressFilter === 'soon') {
+        const d = daysUntil(task.dueDate);
+        if (d === null || d > 14 || task.status === 'Terminé') return false;
+      } else if (state.expressFilter === 'waiting') {
+        if (task.status !== 'En attente') return false;
+      } else if (state.expressFilter === 'dated') {
+        if (!task.dueDate) return false;
+      }
+
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        const hay = [task.id, task.title, task.category, task.owner, task.provider, task.notes, ...(task.subtasks || []).map(s => s.text)].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function toggleSort(key) {
+      if (state.sortKey === key) {
+        if (state.sortDir === 'asc') state.sortDir = 'desc';
+        else { state.sortKey = ''; state.sortDir = 'asc'; }
+      } else {
+        state.sortKey = key;
+        state.sortDir = 'asc';
+      }
+      renderTableView();
+    }
+
+    function sortTasksList(list) {
+      if (!state.sortKey) return list;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      return [...list].sort((a, b) => {
+        if (state.sortKey === 'title') return a.title.localeCompare(b.title, 'fr') * dir;
+        if (state.sortKey === 'priority') return (getPriorityMeta(a.priority).order - getPriorityMeta(b.priority).order) * dir;
+        if (state.sortKey === 'status') return (getStatusMeta(a.status).order - getStatusMeta(b.status).order) * dir;
+        if (state.sortKey === 'dueDate') {
+          const da = a.dueDate || '9999-12-31';
+          const db = b.dueDate || '9999-12-31';
+          return da.localeCompare(db) * dir;
+        }
+        if (state.sortKey === 'budget') {
+          const ba = a.budget === null ? -1 : Number(a.budget);
+          const bb = b.budget === null ? -1 : Number(b.budget);
+          return (ba - bb) * dir;
+        }
+        return 0;
+      });
+    }
+
+    function sortIndicator(key) {
+      if (state.sortKey !== key) return '<span class="opacity-30 ml-0.5">↕</span>';
+      return state.sortDir === 'asc' ? '<span class="text-indigo-600 ml-0.5">↑</span>' : '<span class="text-indigo-600 ml-0.5">↓</span>';
+    }
+
+    // =========================================================================
+    // 7. RENDER TABLE VIEW (MONDAY-STYLE FOLDERS)
+    // =========================================================================
+    function renderTableView() {
+      const filtering = hasActiveFilters();
+      document.getElementById('resetFiltersBtn').classList.toggle('hidden', !filtering && !state.sortKey);
+
+      const sortBadge = document.getElementById('sortInfoBadge');
+      if (state.sortKey) {
+        const names = { title: 'Tâche', priority: 'Priorité', status: 'Statut', dueDate: 'Échéance', budget: 'Budget' };
+        sortBadge.innerHTML = `Tri actif : <strong class="text-indigo-600 dark:text-indigo-400">${names[state.sortKey]} (${state.sortDir === 'asc' ? 'croissant' : 'décroissant'})</strong>`;
+      } else {
+        sortBadge.textContent = 'Cliquez sur une pastille (Statut / Priorité / Date) pour éditer en 1 clic • Glissez une ligne entre dossiers';
+      }
+
+      const container = document.getElementById('tableViewContainer');
+      const html = data.folders.map((folder, fIdx) => {
+        const allFolderTasks = data.tasks.filter(t => t.folderId === folder.id);
+        const filteredTasks = sortTasksList(allFolderTasks.filter(taskMatchesFilters));
+
+        if (filtering && filteredTasks.length === 0) return '';
+
+        const isCollapsed = filtering ? false : folder.collapsed;
+        const doneInNonArchive = !folder.isArchive ? allFolderTasks.filter(t => t.status === 'Terminé').length : 0;
+        const folderBudgetSum = filteredTasks.reduce((sum, t) => sum + (t.budget !== null ? Number(t.budget) : 0), 0);
+
+        const totalForBar = allFolderTasks.length || 1;
+        const statusSegments = STATUSES.map(st => {
+          const count = allFolderTasks.filter(t => t.status === st.id).length;
+          if (!count) return '';
+          const pct = (count / totalForBar) * 100;
+          return `<div title="${st.label} : ${count}" style="width:${pct}%; background-color:${st.bar};" class="h-full transition-all duration-300"></div>`;
+        }).join('');
+
+        return `
+          <div
+            data-folder-id="${escapeHtml(folder.id)}"
+            ondragover="onFolderDragOver(event, '${escapeHtml(folder.id)}')"
+            ondragleave="onFolderDragLeave(event)"
+            ondrop="onFolderDrop(event, '${escapeHtml(folder.id)}')"
+            class="bg-white dark:bg-[#181B28] border border-slate-200/80 dark:border-[#262A3D] rounded-2xl shadow-xs overflow-hidden transition-all"
+          >
+            <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-[#23273A]" style="border-left: 5px solid ${escapeHtml(folder.color)};">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <button
+                  onclick="toggleFolderCollapse('${escapeHtml(folder.id)}')"
+                  class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-[#23273A] flex items-center justify-center text-slate-500 transition-transform ${isCollapsed ? '-rotate-90' : ''}"
+                  title="${isCollapsed ? 'Déplier' : 'Replier'}"
+                >▼</button>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${escapeHtml(folder.color)};"></span>
+                <h2 class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">${escapeHtml(folder.name)}</h2>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#23273A] text-slate-600 dark:text-slate-300">${filteredTasks.length}</span>
+                ${folder.isArchive ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">Archive</span>' : ''}
+              </div>
+
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${doneInNonArchive > 0 ? `
+                  <button
+                    onclick="archiveDoneInFolder('${escapeHtml(folder.id)}')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 transition-colors"
+                    title="Déplacer les tâches terminées vers le dossier Archives"
+                  >📦 Archiver terminées (${doneInNonArchive})</button>
+                ` : ''}
+
+                <button
+                  onclick="moveFolder('${escapeHtml(folder.id)}', -1)"
+                  ${fIdx === 0 ? 'disabled' : ''}
+                  class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-[#23273A] text-slate-600 dark:text-slate-300 disabled:opacity-30 transition-colors"
+                  title="Monter ce dossier"
+                >↑</button>
+                <button
+                  onclick="moveFolder('${escapeHtml(folder.id)}', 1)"
+                  ${fIdx === data.folders.length - 1 ? 'disabled' : ''}
+                  class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-[#23273A] text-slate-600 dark:text-slate-300 disabled:opacity-30 transition-colors"
+                  title="Descendre ce dossier"
+                >↓</button>
+                <button
+                  onclick="openFolderModal('${escapeHtml(folder.id)}')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-[#23273A] text-slate-700 dark:text-slate-200 transition-colors"
+                >Modifier</button>
+                <button
+                  onclick="openDeleteFolderModal('${escapeHtml(folder.id)}')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 transition-colors"
+                >Supprimer</button>
+              </div>
+            </div>
+
+            ${isCollapsed ? `
+              <div class="px-5 py-2.5 bg-slate-50/60 dark:bg-[#141724] flex items-center justify-between gap-4">
+                <div class="flex-1 h-2 rounded-full overflow-hidden bg-slate-200 dark:bg-[#23273A] flex">${statusSegments}</div>
+                <span class="text-[11px] font-semibold text-slate-400 shrink-0">${allFolderTasks.length} tâche(s) • Budget : ${formatEuro(folderBudgetSum)}</span>
+              </div>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[1040px]">
+                  <thead>
+                    <tr class="bg-slate-50/90 dark:bg-[#141724] border-b border-slate-200/70 dark:border-[#23273A] text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <th class="py-2.5 pl-4 pr-2 w-[27%] cursor-pointer select-none hover:text-indigo-600" onclick="toggleSort('title')">Tâche / Chantier ${sortIndicator('title')}</th>
+                      <th class="py-2.5 px-2 w-[12%]">Catégorie</th>
+                      <th class="py-2.5 px-2 w-[10%] cursor-pointer select-none hover:text-indigo-600" onclick="toggleSort('priority')">Priorité ${sortIndicator('priority')}</th>
+                      <th class="py-2.5 px-2 w-[10%] cursor-pointer select-none hover:text-indigo-600" onclick="toggleSort('status')">Statut ${sortIndicator('status')}</th>
+                      <th class="py-2.5 px-2 w-[13%] cursor-pointer select-none hover:text-indigo-600" onclick="toggleSort('dueDate')">Échéance &amp; Agenda ${sortIndicator('dueDate')}</th>
+                      <th class="py-2.5 px-2 w-[12%]">Prestataire &amp; Relance</th>
+                      <th class="py-2.5 px-2 w-[7%] text-right cursor-pointer select-none hover:text-indigo-600" onclick="toggleSort('budget')">Budget ${sortIndicator('budget')}</th>
+                      <th class="py-2.5 pl-2 pr-4 w-[9%] text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-[#23273A]">
+                    ${filteredTasks.length === 0 ? `
+                      <tr>
+                        <td colspan="8" class="py-6 text-center text-xs text-slate-400">Aucune tâche dans ce dossier. Utilisez la ligne ci-dessous pour en ajouter une ou glissez une tâche ici.</td>
+                      </tr>
+                    ` : filteredTasks.map(task => renderTaskRow(task)).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="px-4 py-2.5 bg-slate-50/70 dark:bg-[#141724] border-t border-slate-100 dark:border-[#23273A] flex flex-wrap items-center justify-between gap-3">
+                <form onsubmit="quickAddTask(event, '${escapeHtml(folder.id)}')" class="flex items-center gap-2 flex-1 min-w-[240px] max-w-md">
+                  <input
+                    id="quickAdd-${escapeHtml(folder.id)}"
+                    type="text"
+                    placeholder="+ Ajouter rapidement une tâche dans « ${escapeHtml(folder.name)} »..."
+                    class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0F111A] border border-slate-200 dark:border-[#262A3D] text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                  />
+                  <button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">Ajouter</button>
+                </form>
+
+                <div class="flex items-center gap-4">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-semibold text-slate-400">Avancement</span>
+                    <div class="w-28 h-2.5 rounded-full overflow-hidden bg-slate-200 dark:bg-[#23273A] flex">${statusSegments}</div>
+                  </div>
+                  <div class="text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#181B28] px-2.5 py-1 rounded-lg border border-slate-200/80 dark:border-[#262A3D]">
+                    Sous-total : <span class="text-indigo-600 dark:text-indigo-400">${formatEuro(folderBudgetSum)}</span>
+                  </div>
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = html.trim() || `
+        <div class="bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] rounded-2xl p-10 text-center flex flex-col items-center gap-3">
+          <div class="text-3xl">🔍</div>
+          <p class="font-bold text-slate-700 dark:text-slate-200">Aucune tâche ne correspond à vos filtres</p>
+          <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Réinitialiser les filtres</button>
+        </div>
+      `;
+    }
+
+    function renderTaskRow(task) {
+      const st = getStatusMeta(task.status);
+      const pr = getPriorityMeta(task.priority);
+      const catColor = getCategoryColor(task.category);
+      const isDone = task.status === 'Terminé';
+      const dLeft = daysUntil(task.dueDate);
+
+      let dateColorCls = 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#23273A]';
+      let dateHint = '';
+      if (task.dueDate && !isDone) {
+        if (dLeft < 0) {
+          dateColorCls = 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/60 font-bold';
+          dateHint = ` (${Math.abs(dLeft)}j retard)`;
+        } else if (dLeft === 0) {
+          dateColorCls = 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/60 font-bold';
+          dateHint = ' (Auj.)';
+        } else if (dLeft <= 14) {
+          dateColorCls = 'text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 font-semibold';
+          dateHint = ` (J-${dLeft})`;
+        }
+      }
+
+      const subTotal = (task.subtasks || []).length;
+      const subDone = (task.subtasks || []).filter(s => s.done).length;
+      const showFollowUpBtn = task.provider && task.provider.toLowerCase() !== 'interne';
+
+      return `
+        <tr
+          draggable="true"
+          ondragstart="onTaskDragStart(event, '${escapeHtml(task.id)}')"
+          ondragend="onTaskDragEnd()"
+          class="group hover:bg-indigo-50/40 dark:hover:bg-[#1E2235]/70 transition-colors ${isDone ? 'opacity-70' : ''}"
+        >
+          <td class="py-2.5 pl-4 pr-2 align-top">
+            <div class="flex items-start gap-2">
+              <span title="Glisser vers un autre dossier" class="mt-0.5 text-slate-300 dark:text-slate-600 cursor-grab select-none text-xs">⋮⋮</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-mono font-bold text-slate-400">${escapeHtml(task.id)}</span>
+                  <button
+                    onclick="openTaskModal('${escapeHtml(task.id)}')"
+                    class="text-left text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors ${isDone ? 'line-through text-slate-500' : ''}"
+                  >${escapeHtml(task.title)}</button>
+                  ${task.recurrence && task.recurrence !== 'none' ? `
+                    <span title="Tâche récurrente (${RECURRENCE_LABELS[task.recurrence]})" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">🔄 ${RECURRENCE_LABELS[task.recurrence]}</span>
+                  ` : ''}
+                  ${subTotal > 0 ? `
+                    <button
+                      onclick="openTaskModal('${escapeHtml(task.id)}')"
+                      title="Sous-tâches complétées"
+                      class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${subDone === subTotal ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-[#23273A] dark:text-slate-300'}"
+                    >☑️ ${subDone}/${subTotal}</button>
+                  ` : ''}
+                </div>
+                ${task.notes ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">${escapeHtml(task.notes)}</p>` : ''}
+                ${task.owner && task.owner !== 'Interne' ? `<span class="inline-block mt-1 text-[10px] font-semibold text-slate-400">👤 ${escapeHtml(task.owner)}</span>` : ''}
+              </div>
+            </div>
+          </td>
+
+          <td class="py-2.5 px-2 align-top">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-[#23273A] text-slate-700 dark:text-slate-200 whitespace-nowrap">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${escapeHtml(catColor)};"></span>
+              ${escapeHtml(task.category)}
+            </span>
+          </td>
+
+          <td class="py-2.5 px-2 align-top">
+            <button
+              onclick="cyclePriority('${escapeHtml(task.id)}')"
+              title="Cliquer pour changer la priorité"
+              class="w-full px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-center shadow-xs hover:opacity-90 transition-opacity whitespace-nowrap ${pr.bg}"
+            >${escapeHtml(pr.short)}</button>
+          </td>
+
+          <td class="py-2.5 px-2 align-top">
+            <button
+              onclick="cycleStatus('${escapeHtml(task.id)}')"
+              title="Cliquer pour faire avancer le statut"
+              class="w-full px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-center shadow-xs hover:opacity-90 transition-opacity whitespace-nowrap ${st.bg}"
+            >${escapeHtml(st.label)}</button>
+          </td>
+
+          <td class="py-2.5 px-2 align-top">
+            <div class="flex flex-col items-start gap-1">
+              <label class="relative inline-flex items-center cursor-pointer" title="Cliquer pour modifier la date directement">
+                <span class="px-2 py-1 rounded-lg text-[11px] whitespace-nowrap transition-colors ${dateColorCls}">
+                  ${task.dueDate ? `${formatDateFR(task.dueDate)}${task.dueTime ? ' · ' + task.dueTime : ''}${dateHint}` : '+ Date'}
+                </span>
+                <input
+                  type="date"
+                  value="${escapeHtml(task.dueDate)}"
+                  onchange="updateTaskDueDateInline('${escapeHtml(task.id)}', this.value)"
+                  class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                />
+              </label>
+              ${task.dueDate ? `
+                <button
+                  onclick="openGoogleCalendarForTask('${escapeHtml(task.id)}')"
+                  title="Ajouter cette échéance dans votre Google Agenda principal"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold transition-colors whitespace-nowrap ${
+                    task.calendarAdded
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60'
+                      : 'bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/60'
+                  }"
+                >${task.calendarAdded ? '✓ Agenda' : '📅 Agenda'}</button>
+              ` : ''}
+            </div>
+          </td>
+
+          <td class="py-2.5 px-2 align-top">
+            <div class="flex flex-col items-start gap-1">
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(task.provider || '—')}</span>
+              ${showFollowUpBtn ? `
+                <div class="flex flex-wrap items-center gap-1">
+                  <button
+                    onclick="openGoogleCalendarFollowUp('${escapeHtml(task.id)}')"
+                    title="Planifier une relance dans Google Agenda (agenda principal)"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 transition-colors whitespace-nowrap"
+                  >📅 Relancer</button>
+                  <button
+                    onclick="openGmailFollowUp('${escapeHtml(task.id)}')"
+                    title="Rédiger un mail de relance dans Gmail (navigateur, sans Apple Mail)"
+                    class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-[#23273A] dark:hover:bg-indigo-950 text-slate-600 hover:text-indigo-700 dark:text-slate-300 dark:hover:text-indigo-300 border border-slate-200/80 dark:border-[#2E334B] transition-colors whitespace-nowrap"
+                  >✉️ Gmail</button>
+                </div>
+              ` : ''}
+            </div>
+          </td>
+
+          <td class="py-2.5 px-2 align-top text-right">
+            <span class="text-xs font-bold ${task.budget !== null ? 'text-slate-800 dark:text-slate-100' : 'text-slate-300 dark:text-slate-600'}">
+              ${formatEuro(task.budget)}
+            </span>
+          </td>
+
+          <td class="py-2.5 pl-2 pr-4 align-top text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button
+                onclick="openTaskModal('${escapeHtml(task.id)}')"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-[#23273A] dark:hover:bg-indigo-950 text-slate-700 hover:text-indigo-700 dark:text-slate-200 dark:hover:text-indigo-300 transition-colors"
+              >Modifier</button>
+              <button
+                onclick="askDeleteTask('${escapeHtml(task.id)}')"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950 text-rose-600 dark:text-rose-400 transition-colors"
+              >Supprimer</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // 8. INLINE TASK INTERACTIONS, DRAG & DROP, ARCHIVE & RECURRENCE
+    // =========================================================================
+    function cyclePriority(taskId) {
+      const task = data.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const idx = PRIORITIES.findIndex(p => p.id === task.priority);
+      task.priority = PRIORITIES[(idx + 1) % PRIORITIES.length].id;
+      saveData();
+      renderKPIs();
+      renderTableView();
+    }
+
+    function cycleStatus(taskId) {
+      const task = data.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const prevStatus = task.status;
+      const idx = STATUSES.findIndex(s => s.id === task.status);
+      task.status = STATUSES[(idx + 1) % STATUSES.length].id;
+      saveData();
+      renderKPIs();
+      renderTableView();
+
+      if (prevStatus !== 'Terminé' && task.status === 'Terminé') {
+        launchConfetti();
+        showToast(`Bravo ! "${task.title}" est terminé`, 'success');
+        if (task.recurrence && task.recurrence !== 'none') {
+          openRecurrenceModal(task.id);
+        }
+      }
+    }
+
+    function updateTaskDueDateInline(taskId, newDate) {
+      const task = data.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.dueDate = newDate;
+      task.calendarAdded = false;
+      saveData();
+      renderKPIs();
+      renderTableView();
+      showToast(newDate ? `Échéance fixée au ${formatDateFR(newDate)}` : 'Échéance retirée', 'info');
+    }
+
+    function quickAddTask(e, folderId) {
+      e.preventDefault();
+      const input = document.getElementById('quickAdd-' + folderId);
+      const title = input.value.trim();
+      if (!title) return;
+      const folder = data.folders.find(f => f.id === folderId);
+      const newTask = {
+        id: generateNextTaskId(),
+        folderId: folderId,
+        category: data.categories[0] ? data.categories[0].name : 'Général',
+        title: title,
+        priority: 'P3 - Normal',
+        status: folder && folder.isArchive ? 'Terminé' : 'À faire',
+        dueDate: '',
+        dueTime: '',
+        owner: 'Interne',
+        provider: '',
+        budget: null,
+        recurrence: 'none',
+        calendarAdded: false,
+        subtasks: [],
+        notes: ''
+      };
+      data.tasks.unshift(newTask);
+      input.value = '';
+      saveData();
+      renderKPIs();
+      renderFilterDropdowns();
+      renderTableView();
+      showToast(`Tâche ${newTask.id} ajoutée`, 'success');
+    }
+
+    function onTaskDragStart(e, taskId) {
+      state.draggedTaskId = taskId;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', taskId);
+    }
+
+    function onTaskDragEnd() {
+      state.draggedTaskId = null;
+      document.querySelectorAll('.drag-over-folder').forEach(el => el.classList.remove('drag-over-folder'));
+    }
+
+    function onFolderDragOver(e, folderId) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over-folder');
+    }
+
+    function onFolderDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over-folder');
+    }
+
+    function onFolderDrop(e, targetFolderId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over-folder');
+      const taskId = state.draggedTaskId || e.dataTransfer.getData('text/plain');
+      const task = data.tasks.find(t => t.id === taskId);
+      if (!task || task.folderId === targetFolderId) return;
+      task.folderId = targetFolderId;
+      const targetFolder = data.folders.find(f => f.id === targetFolderId);
+      if (targetFolder && targetFolder.isArchive && task.status !== 'Terminé') {
+        task.status = 'Terminé';
+      }
+      saveData();
+      renderKPIs();
+      renderTableView();
+      showToast(`Tâche déplacée dans "${targetFolder ? targetFolder.name : 'Dossier'}"`, 'success');
+    }
+
+    function archiveDoneInFolder(folderId) {
+      let archiveFolder = data.folders.find(f => f.isArchive);
+      if (!archiveFolder) {
+        archiveFolder = { id: 'f-archive-' + Date.now(), name: 'Archives Terminées', color: '#10b981', collapsed: true, isArchive: true };
+        data.folders.push(archiveFolder);
+      }
+      let moved = 0;
+      data.tasks.forEach(t => {
+        if (t.folderId === folderId && t.status === 'Terminé') {
+          t.folderId = archiveFolder.id;
+          moved++;
+        }
+      });
+      if (moved > 0) {
+        saveData();
+        renderKPIs();
+        renderTableView();
+        showToast(`📦 ${moved} tâche(s) archivée(s) dans "${archiveFolder.name}"`, 'success');
+      }
+    }
+
+    function computeNextDate(isoDate, recurrence) {
+      const base = isoDate ? new Date(isoDate + 'T12:00:00') : new Date();
+      if (recurrence === 'monthly') base.setMonth(base.getMonth() + 1);
+      else if (recurrence === 'quarterly') base.setMonth(base.getMonth() + 3);
+      else if (recurrence === 'semiannual') base.setMonth(base.getMonth() + 6);
+      else if (recurrence === 'annual') base.setFullYear(base.getFullYear() + 1);
+      const y = base.getFullYear();
+      const m = String(base.getMonth() + 1).padStart(2, '0');
+      const d = String(base.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function openRecurrenceModal(taskId) {
+      const task = data.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      state.pendingRecurrenceTaskId = taskId;
+      const nextDate = computeNextDate(task.dueDate, task.recurrence);
+      document.getElementById('recurrenceModalDesc').textContent =
+        `« ${task.title} » est configurée en récurrence ${RECURRENCE_LABELS[task.recurrence].toLowerCase()}. Voulez-vous créer automatiquement la prochaine occurrence ?`;
+      document.getElementById('recurrenceNextDateInput').value = nextDate;
+      const modal = document.getElementById('recurrenceModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRecurrenceModal() {
+      state.pendingRecurrenceTaskId = null;
+      const modal = document.getElementById('recurrenceModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmCreateNextOccurrence() {
+      const orig = data.tasks.find(t => t.id === state.pendingRecurrenceTaskId);
+      if (!orig) { closeRecurrenceModal(); return; }
+      const nextDate = document.getElementById('recurrenceNextDateInput').value;
+      const activeFolder = data.folders.find(f => !f.isArchive) || data.folders[0];
+      const nextTask = {
+        ...cloneDeep(orig),
+        id: generateNextTaskId(),
+        folderId: activeFolder.id,
+        status: 'À faire',
+        dueDate: nextDate,
+        calendarAdded: false,
+        subtasks: (orig.subtasks || []).map((st, idx) => ({ id: 'st-' + Date.now() + '-' + idx, text: st.text, done: false }))
+      };
+      data.tasks.unshift(nextTask);
+      saveData();
+      closeRecurrenceModal();
+      renderAll();
+      showToast(`🔄 Prochaine occurrence ${nextTask.id} créée (${formatDateFR(nextDate)})`, 'success');
+    }
+
+    // =========================================================================
+    // 9. TASK MODAL (CREATE / EDIT / SUBTASKS / DUPLICATE / DELETE)
+    // =========================================================================
+    function openTaskModal(taskId = null) {
+      const isEdit = !!taskId;
+      const task = isEdit ? data.tasks.find(t => t.id === taskId) : null;
+
+      document.getElementById('taskModalTitle').textContent = isEdit ? `Modifier ${task.id}` : 'Nouvelle tâche';
+      document.getElementById('taskModalSub').textContent = isEdit ? 'Modifiez les champs ou planifiez une relance.' : 'Renseignez les détails opérationnels de votre chantier.';
+      document.getElementById('fTaskId').value = isEdit ? task.id : '';
+
+      document.getElementById('fFolder').innerHTML = data.folders
+        .map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`).join('');
+      document.getElementById('fCategory').innerHTML = data.categories
+        .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      document.getElementById('fPriority').innerHTML = PRIORITIES
+        .map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.id)}</option>`).join('');
+      document.getElementById('fStatus').innerHTML = STATUSES
+        .map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.label)}</option>`).join('');
+
+      document.getElementById('inlineNewCatBox').classList.add('hidden');
+      document.getElementById('inlineNewCatName').value = '';
+      document.getElementById('fOpenCalendarOnSave').checked = false;
+
+      if (isEdit && task) {
+        document.getElementById('fTitle').value = task.title;
+        document.getElementById('fFolder').value = task.folderId;
+        if (!data.categories.some(c => c.name === task.category)) {
+          document.getElementById('fCategory').innerHTML += `<option value="${escapeHtml(task.category)}">${escapeHtml(task.category)}</option>`;
+        }
+        document.getElementById('fCategory').value = task.category;
+        document.getElementById('fPriority').value = task.priority;
+        document.getElementById('fStatus').value = task.status;
+        document.getElementById('fRecurrence').value = task.recurrence || 'none';
+        document.getElementById('fDueDate').value = task.dueDate || '';
+        document.getElementById('fDueTime').value = task.dueTime || '';
+        document.getElementById('fBudget').value = task.budget !== null ? task.budget : '';
+        document.getElementById('fOwner').value = task.owner || '';
+        document.getElementById('fProvider').value = task.provider || '';
+        document.getElementById('fNotes').value = task.notes || '';
+        state.modalSubtasks = cloneDeep(task.subtasks || []);
+        document.getElementById('modalDuplicateTaskBtn').classList.remove('hidden');
+        document.getElementById('modalDeleteTaskBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('fTitle').value = '';
+        document.getElementById('fFolder').value = data.folders[0].id;
+        document.getElementById('fCategory').value = data.categories[0] ? data.categories[0].name : '';
+        document.getElementById('fPriority').value = 'P3 - Normal';
+        document.getElementById('fStatus').value = 'À faire';
+        document.getElementById('fRecurrence').value = 'none';
+        document.getElementById('fDueDate').value = '';
+        document.getElementById('fDueTime').value = '';
+        document.getElementById('fBudget').value = '';
+        document.getElementById('fOwner').value = 'Interne';
+        document.getElementById('fProvider').value = '';
+        document.getElementById('fNotes').value = '';
+        state.modalSubtasks = [];
+        document.getElementById('modalDuplicateTaskBtn').classList.add('hidden');
+        document.getElementById('modalDeleteTaskBtn').classList.add('hidden');
+      }
+
+      renderModalSubtasks();
+      updateModalCalendarBtnState();
+
+      const modal = document.getElementById('taskModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('fTitle').focus(), 40);
+    }
+
+    function closeTaskModal() {
+      const modal = document.getElementById('taskModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateModalCalendarBtnState() {
+      const hasDate = !!document.getElementById('fDueDate').value;
+      const btn = document.getElementById('modalAddCalendarBtn');
+      btn.disabled = !hasDate;
+      btn.classList.toggle('opacity-40', !hasDate);
+      btn.classList.toggle('cursor-not-allowed', !hasDate);
+    }
+
+    function toggleInlineNewCat() {
+      const box = document.getElementById('inlineNewCatBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) document.getElementById('inlineNewCatName').focus();
+    }
+
+    function createInlineCategory() {
+      const name = document.getElementById('inlineNewCatName').value.trim();
+      const color = document.getElementById('inlineNewCatColor').value;
+      if (!name) return;
+      if (!data.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        data.categories.push({ id: 'cat-' + Date.now(), name, color });
+        saveData();
+      }
+      const sel = document.getElementById('fCategory');
+      sel.innerHTML = data.categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      sel.value = name;
+      document.getElementById('inlineNewCatBox').classList.add('hidden');
+      document.getElementById('inlineNewCatName').value = '';
+      renderFilterDropdowns();
+      showToast(`Catégorie "${name}" ajoutée`, 'success');
+    }
+
+    function renderModalSubtasks() {
+      const list = document.getElementById('modalSubtasksList');
+      const done = state.modalSubtasks.filter(s => s.done).length;
+      document.getElementById('modalSubtasksCount').textContent = `${done}/${state.modalSubtasks.length}`;
+      if (state.modalSubtasks.length === 0) {
+        list.innerHTML = '<p class="text-[11px] text-slate-400 italic">Aucune sous-tâche pour le moment.</p>';
+        return;
+      }
+      list.innerHTML = state.modalSubtasks.map((st, idx) => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#181B28] border border-slate-200/70 dark:border-[#262A3D]">
+          <label class="flex items-center gap-2 text-xs cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleModalSubtask(${idx})" class="accent-indigo-600 rounded" />
+            <span class="${st.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'} truncate">${escapeHtml(st.text)}</span>
+          </label>
+          <button type="button" onclick="removeModalSubtask(${idx})" class="text-slate-400 hover:text-rose-500 text-xs font-bold px-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addModalSubtask() {
+      const inp = document.getElementById('newSubtaskInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      state.modalSubtasks.push({ id: 'st-' + Date.now(), text: txt, done: false });
+      inp.value = '';
+      renderModalSubtasks();
+      inp.focus();
+    }
+
+    function toggleModalSubtask(idx) {
+      if (state.modalSubtasks[idx]) {
+        state.modalSubtasks[idx].done = !state.modalSubtasks[idx].done;
+        renderModalSubtasks();
+      }
+    }
+
+    function removeModalSubtask(idx) {
+      state.modalSubtasks.splice(idx, 1);
+      renderModalSubtasks();
+    }
+
+    function insertFollowUpStamp() {
+      const ta = document.getElementById('fNotes');
+      const todayFR = formatDateFR(getTodayISO());
+      const stamp = `[${todayFR}] Relance effectuée : `;
+      ta.value = ta.value.trim() ? `${stamp}\n${ta.value}` : stamp;
+      ta.focus();
+      ta.setSelectionRange(stamp.length, stamp.length);
+    }
+
+    function saveTaskForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('fTaskId').value;
+      const title = document.getElementById('fTitle').value.trim();
+      if (!title) return;
+
+      const budgetRaw = document.getElementById('fBudget').value.trim();
+      const budgetVal = budgetRaw === '' ? null : Number(budgetRaw);
+      const openCalAfter = document.getElementById('fOpenCalendarOnSave').checked;
+
+      const payload = {
+        folderId: document.getElementById('fFolder').value,
+        category: document.getElementById('fCategory').value,
+        title,
+        priority: document.getElementById('fPriority').value,
+        status: document.getElementById('fStatus').value,
+        recurrence: document.getElementById('fRecurrence').value,
+        dueDate: document.getElementById('fDueDate').value,
+        dueTime: document.getElementById('fDueTime').value,
+        budget: isNaN(budgetVal) ? null : budgetVal,
+        owner: document.getElementById('fOwner').value.trim() || 'Interne',
+        provider: document.getElementById('fProvider').value.trim(),
+        subtasks: cloneDeep(state.modalSubtasks),
+        notes: document.getElementById('fNotes').value.trim()
+      };
+
+      let savedTask = null;
+      let justCompleted = false;
+
+      if (id) {
+        const existing = data.tasks.find(t => t.id === id);
+        if (existing) {
+          const prevStatus = existing.status;
+          const dateChanged = existing.dueDate !== payload.dueDate || existing.dueTime !== payload.dueTime;
+          Object.assign(existing, payload);
+          if (dateChanged) existing.calendarAdded = false;
+          savedTask = existing;
+          justCompleted = prevStatus !== 'Terminé' && existing.status === 'Terminé';
+        }
+      } else {
+        savedTask = {
+          id: generateNextTaskId(),
+          ...payload,
+          calendarAdded: false
+        };
+        data.tasks.unshift(savedTask);
+        justCompleted = savedTask.status === 'Terminé';
+      }
+
+      saveData();
+      closeTaskModal();
+      renderAll();
+      showToast(id ? `Tâche ${id} mise à jour` : `Tâche ${savedTask.id} créée`, 'success');
+
+      if (openCalAfter && savedTask && savedTask.dueDate) {
+        openGoogleCalendarForTask(savedTask.id);
+      }
+
+      if (justCompleted) {
+        launchConfetti();
+        if (savedTask.recurrence && savedTask.recurrence !== 'none') {
+          openRecurrenceModal(savedTask.id);
+        }
+      }
+    }
+
+    function duplicateCurrentModalTask() {
+      const id = document.getElementById('fTaskId').value;
+      const orig = data.tasks.find(t => t.id === id);
+      if (!orig) return;
+      const copy = {
+        ...cloneDeep(orig),
+        id: generateNextTaskId(),
+        title: orig.title + ' (copie)',
+        status: 'À faire',
+        calendarAdded: false
+      };
+      data.tasks.unshift(copy);
+      saveData();
+      closeTaskModal();
+      renderAll();
+      showToast(`Tâche dupliquée (${copy.id})`, 'success');
+    }
+
+    function deleteCurrentModalTask() {
+      const id = document.getElementById('fTaskId').value;
+      closeTaskModal();
+      if (id) askDeleteTask(id);
+    }
+
+    function askDeleteTask(taskId) {
+      const task = data.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      openConfirmModal(
+        `Supprimer ${task.id} ?`,
+        `La tâche « ${task.title} » sera définitivement supprimée.`,
+        () => {
+          data.tasks = data.tasks.filter(t => t.id !== taskId);
+          saveData();
+          renderAll();
+          showToast(`Tâche ${taskId} supprimée`, 'info');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 10. GOOGLE CALENDAR (OPTION 1 — AGENDA PRINCIPAL) & .ICS EXPORT
+    // =========================================================================
+    function buildGoogleCalendarUrl(task) {
+      const title = `[SG] ${task.title}`;
+      const detailParts = [
+        `ID : ${task.id || 'Nouveau'}`,
+        `Catégorie : ${task.category || '—'}`,
+        `Priorité : ${task.priority || '—'}`,
+        task.provider ? `Prestataire : ${task.provider}` : '',
+        task.owner ? `Référent : ${task.owner}` : '',
+        task.budget !== null ? `Budget : ${formatEuro(task.budget)} HT` : '',
+        task.notes ? `\nNotes :\n${task.notes}` : ''
+      ].filter(Boolean);
+
+      let datesParam = '';
+      const cleanDate = task.dueDate.replace(/-/g, '');
+      if (task.dueTime) {
+        const [hh, mm] = task.dueTime.split(':').map(n => parseInt(n, 10));
+        const startDt = new Date(`${task.dueDate}T${task.dueTime}:00`);
+        const endDt = new Date(startDt.getTime() + 60 * 60 * 1000);
+        const pad = n => String(n).padStart(2, '0');
+        const startStr = `${cleanDate}T${pad(hh)}${pad(mm)}00`;
+        const endDateStr = `${endDt.getFullYear()}${pad(endDt.getMonth() + 1)}${pad(endDt.getDate())}`;
+        const endStr = `${endDateStr}T${pad(endDt.getHours())}${pad(endDt.getMinutes())}00`;
+        datesParam = `${startStr}/${endStr}`;
+      } else {
+        const nextDay = new Date(`${task.dueDate}T12:00:00`);
+        nextDay.setDate(nextDay.getDate() + 1);
+        const pad = n => String(n).padStart(2, '0');
+        const nextStr = `${nextDay.getFullYear()}${pad(nextDay.getMonth() + 1)}${pad(nextDay.getDate())}`;
+        datesParam = `${cleanDate}/${nextStr}`;
+      }
+
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: title,
+        dates: datesParam,
+        details: detailParts.join('\n')
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function openGoogleCalendarForTask(taskId) {
+      const task = data.tasks.find(t => t.id === taskId);
+      if (!task || !task.dueDate) {
+        showToast('Veuillez d\'abord renseigner une date d\'échéance', 'error');
+        return;
+      }
+      window.open(buildGoogleCalendarUrl(task), '_blank', 'noopener,noreferrer');
+      task.calendarAdded = true;
+      saveData();
+      renderTableView();
+      showToast('Google Agenda ouvert (agenda principal)', 'success');
+    }
+
+    function openGoogleCalendarFromModal() {
+      const dueDate = document.getElementById('fDueDate').value;
+      if (!dueDate) {
+        showToast('Renseignez une échéance avant d\'ouvrir Google Agenda', 'error');
+        return;
+      }
+      const tempTask = {
+        id: document.getElementById('fTaskId').value || 'Nouveau',
+        title: document.getElementById('fTitle').value.trim() || 'Tâche Services Généraux',
+        category: document.getElementById('fCategory').value,
+        priority: document.getElementById('fPriority').value,
+        dueDate: dueDate,
+        dueTime: document.getElementById('fDueTime').value,
+        provider: document.getElementById('fProvider').value.trim(),
+        owner: document.getElementById('fOwner').value.trim(),
+        budget: document.getElementById('fBudget').value ? Number(document.getElementById('fBudget').value) : null,
+        notes: document.getElementById('fNotes').value.trim()
+      };
+      window.open(buildGoogleCalendarUrl(tempTask), '_blank', 'noopener,noreferrer');
+      showToast('Google Agenda ouvert (agenda principal)', 'success');
+    }
+
+    function escapeICS(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+    }
+
+    function exportICS() {
+      const datedTasks = data.tasks.filter(t => t.dueDate && t.status !== 'Terminé');
+      if (datedTasks.length === 0) {
+        showToast('Aucune tâche active avec date d\'échéance à exporter', 'info');
+        return;
+      }
+      const pad = n => String(n).padStart(2, '0');
+      const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Worklist SG//Services Generaux//FR',
+        'CALSCALE:GREGORIAN'
+      ];
+
+      datedTasks.forEach(t => {
+        const cleanDate = t.dueDate.replace(/-/g, '');
+        lines.push('BEGIN:VEVENT');
+        lines.push(`UID:${t.id}-worklist-sg@local`);
+        lines.push(`DTSTAMP:${nowStamp}`);
+        if (t.dueTime) {
+          const [hh, mm] = t.dueTime.split(':').map(n => parseInt(n, 10));
+          const endDt = new Date(`${t.dueDate}T${t.dueTime}:00`);
+          endDt.setHours(endDt.getHours() + 1);
+          const endDate = `${endDt.getFullYear()}${pad(endDt.getMonth() + 1)}${pad(endDt.getDate())}`;
+          lines.push(`DTSTART:${cleanDate}T${pad(hh)}${pad(mm)}00`);
+          lines.push(`DTEND:${endDate}T${pad(endDt.getHours())}${pad(endDt.getMinutes())}00`);
+        } else {
+          const nextDay = new Date(`${t.dueDate}T12:00:00`);
+          nextDay.setDate(nextDay.getDate() + 1);
+          const nextStr = `${nextDay.getFullYear()}${pad(nextDay.getMonth() + 1)}${pad(nextDay.getDate())}`;
+          lines.push(`DTSTART;VALUE=DATE:${cleanDate}`);
+          lines.push(`DTEND;VALUE=DATE:${nextStr}`);
+        }
+        lines.push(`SUMMARY:${escapeICS('[SG] ' + t.title)}`);
+        lines.push(`DESCRIPTION:${escapeICS(`Catégorie: ${t.category}\nPriorité: ${t.priority}\nPrestataire: ${t.provider || '—'}\nNotes: ${t.notes || ''}`)}`);
+        lines.push('END:VEVENT');
+      });
+
+      lines.push('END:VCALENDAR');
+      downloadFile(lines.join('\r\n'), `worklist-sg-echeances-${getTodayISO()}.ics`, 'text/calendar;charset=utf-8');
+      showToast(`📅 ${datedTasks.length} échéance(s) exportée(s) en .ics`, 'success');
+    }
+
+    // =========================================================================
+    // 11. 1-CLICK PROVIDER FOLLOW-UP (GOOGLE AGENDA & GMAIL WEB — NO APPLE MAIL)
+    // =========================================================================
+    function getNextBusinessDayISO() {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      if (d.getDay() === 6) d.setDate(d.getDate() + 2);
+      else if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function buildFollowUpCalendarUrl(task, provObj) {
+      const followDate = getNextBusinessDayISO();
+      const cleanDate = followDate.replace(/-/g, '');
+      const title = `[Relance SG] ${task.title}${task.provider ? ' — ' + task.provider : ''}`;
+      const details = [
+        `Relance à effectuer : ${task.title}`,
+        `ID : ${task.id || 'Nouveau'}`,
+        task.provider ? `Prestataire : ${task.provider}` : '',
+        provObj && provObj.email ? `Email prestataire : ${provObj.email}` : '',
+        provObj && provObj.contact ? `Contact / Tél : ${provObj.contact}` : '',
+        task.dueDate ? `Échéance chantier : ${formatDateFR(task.dueDate)}` : '',
+        task.owner ? `Référent interne : ${task.owner}` : '',
+        task.notes ? `\nContexte & Notes :\n${task.notes}` : ''
+      ].filter(Boolean);
+
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: title,
+        dates: `${cleanDate}T100000/${cleanDate}T103000`,
+        details: details.join('\n')
+      });
+
+      return {
+        url: `https://calendar.google.com/calendar/render?${params.toString()}`,
+        dateFR: formatDateFR(followDate)
+      };
+    }
+
+    function openGoogleCalendarFollowUp(taskId) {
+      const task = data.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const provObj = data.providers.find(p => p.name.toLowerCase() === (task.provider || '').toLowerCase());
+      const { url, dateFR } = buildFollowUpCalendarUrl(task, provObj);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`📅 Relance prête dans Google Agenda (${dateFR} à 10h00)`, 'success');
+    }
+
+    function openGoogleCalendarFollowUpFromModal() {
+      const providerName = document.getElementById('fProvider').value.trim();
+      const provObj = data.providers.find(p => p.name.toLowerCase() === providerName.toLowerCase());
+      const tempTask = {
+        id: document.getElementById('fTaskId').value || 'Nouveau',
+        title: document.getElementById('fTitle').value.trim() || 'Tâche Services Généraux',
+        dueDate: document.getElementById('fDueDate').value,
+        owner: document.getElementById('fOwner').value.trim(),
+        provider: providerName,
+        notes: document.getElementById('fNotes').value.trim()
+      };
+      const { url, dateFR } = buildFollowUpCalendarUrl(tempTask, provObj);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`📅 Relance prête dans Google Agenda (${dateFR} à 10h00)`, 'success');
+    }
+
+    function openGmailFollowUp(taskId) {
+      const task = data.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const provObj = data.providers.find(p => p.name.toLowerCase() === (task.provider || '').toLowerCase());
+      const toEmail = provObj && provObj.email ? provObj.email : '';
+      const subject = `[Suivi] ${task.title}`;
+      const body = [
+        `Bonjour,`,
+        ``,
+        `Je me permets de revenir vers vous concernant le sujet suivant : ${task.title}.`,
+        task.dueDate ? `Échéance souhaitée : ${formatDateFR(task.dueDate)}.` : '',
+        task.notes ? `\nRappel du contexte :\n${task.notes}` : '',
+        ``,
+        `Pourriez-vous me faire un retour sur l'avancement ?`,
+        ``,
+        `Merci d'avance et bonne journée,`
+      ].filter(v => v !== undefined).join('\n');
+
+      const params = new URLSearchParams({
+        view: 'cm',
+        fs: '1',
+        to: toEmail,
+        su: subject,
+        body: body
+      });
+      window.open(`https://mail.google.com/mail/?${params.toString()}`, '_blank', 'noopener,noreferrer');
+      showToast(toEmail ? `✉️ Brouillon Gmail ouvert pour ${toEmail}` : '✉️ Brouillon Gmail ouvert (ajoutez l\'email dans Prestataires pour le pré-remplir)', 'info');
+    }
+
+    // =========================================================================
+    // 12. FOLDERS & CATEGORIES MANAGEMENT
+    // =========================================================================
+    function toggleFolderCollapse(folderId) {
+      const f = data.folders.find(x => x.id === folderId);
+      if (!f) return;
+      f.collapsed = !f.collapsed;
+      saveData();
+      renderTableView();
+    }
+
+    function moveFolder(folderId, delta) {
+      const idx = data.folders.findIndex(f => f.id === folderId);
+      const target = idx + delta;
+      if (idx < 0 || target < 0 || target >= data.folders.length) return;
+      const [item] = data.folders.splice(idx, 1);
+      data.folders.splice(target, 0, item);
+      saveData();
+      renderTableView();
+    }
+
+    function openFolderModal(folderId = null) {
+      const isEdit = !!folderId;
+      const folder = isEdit ? data.folders.find(f => f.id === folderId) : null;
+      document.getElementById('folderModalTitle').textContent = isEdit ? 'Modifier le dossier' : 'Nouveau dossier';
+      document.getElementById('fFolderId').value = isEdit ? folder.id : '';
+      document.getElementById('fFolderName').value = isEdit ? folder.name : '';
+      document.getElementById('fFolderColor').value = isEdit ? folder.color : '#6366f1';
+      document.getElementById('fFolderIsArchive').checked = isEdit ? !!folder.isArchive : false;
+
+      document.getElementById('folderColorSwatches').innerHTML = FOLDER_PRESET_COLORS.map(hex => `
+        <button type="button" onclick="document.getElementById('fFolderColor').value='${hex}'" style="background-color:${hex};" class="w-6 h-6 rounded-full border-2 border-white dark:border-[#181B28] shadow-xs hover:scale-110 transition-transform"></button>
+      `).join('');
+
+      const modal = document.getElementById('folderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('fFolderName').focus(), 40);
+    }
+
+    function closeFolderModal() {
+      const modal = document.getElementById('folderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveFolderForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('fFolderId').value;
+      const name = document.getElementById('fFolderName').value.trim();
+      const color = document.getElementById('fFolderColor').value;
+      const isArchive = document.getElementById('fFolderIsArchive').checked;
+      if (!name) return;
+
+      if (id) {
+        const f = data.folders.find(x => x.id === id);
+        if (f) { f.name = name; f.color = color; f.isArchive = isArchive; }
+      } else {
+        data.folders.unshift({ id: 'f-' + Date.now(), name, color, collapsed: false, isArchive });
+      }
+      saveData();
+      closeFolderModal();
+      renderAll();
+      showToast(id ? 'Dossier modifié' : `Dossier "${name}" créé`, 'success');
+    }
+
+    function openDeleteFolderModal(folderId) {
+      if (data.folders.length <= 1) {
+        showToast('Impossible de supprimer le dernier dossier restant', 'error');
+        return;
+      }
+      const folder = data.folders.find(f => f.id === folderId);
+      if (!folder) return;
+      state.pendingDeleteFolderId = folderId;
+      const count = data.tasks.filter(t => t.folderId === folderId).length;
+      document.getElementById('deleteFolderDesc').textContent = count > 0
+        ? `Le dossier « ${folder.name} » contient ${count} tâche(s). Choisissez où les déplacer avant suppression.`
+        : `Le dossier vide « ${folder.name} » va être supprimé.`;
+
+      const box = document.getElementById('deleteFolderReassignBox');
+      const select = document.getElementById('deleteFolderTargetSelect');
+      if (count > 0) {
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        const others = data.folders.filter(f => f.id !== folderId);
+        select.innerHTML = others.map(f => `<option value="${escapeHtml(f.id)}">Déplacer vers « ${escapeHtml(f.name)} »</option>`).join('') +
+          `<option value="__DELETE_ALL__">Supprimer définitivement les ${count} tâche(s)</option>`;
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+
+      const modal = document.getElementById('deleteFolderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteFolderModal() {
+      state.pendingDeleteFolderId = null;
+      const modal = document.getElementById('deleteFolderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmDeleteFolder() {
+      const folderId = state.pendingDeleteFolderId;
+      if (!folderId) return;
+      const target = document.getElementById('deleteFolderTargetSelect').value;
+      if (target === '__DELETE_ALL__') {
+        data.tasks = data.tasks.filter(t => t.folderId !== folderId);
+      } else if (target) {
+        data.tasks.forEach(t => { if (t.folderId === folderId) t.folderId = target; });
+      }
+      data.folders = data.folders.filter(f => f.id !== folderId);
+      saveData();
+      closeDeleteFolderModal();
+      renderAll();
+      showToast('Dossier supprimé', 'info');
+    }
+
+    function openCategoriesModal() {
+      renderCategoriesModalList();
+      const modal = document.getElementById('categoriesModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCategoriesModal() {
+      const modal = document.getElementById('categoriesModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCategoriesModalList() {
+      document.getElementById('categoriesListContainer').innerHTML = data.categories.map((cat, idx) => {
+        const count = data.tasks.filter(t => t.category === cat.name).length;
+        return `
+          <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#0F111A] border border-slate-200/80 dark:border-[#262A3D]">
+            <input type="color" value="${escapeHtml(cat.color)}" onchange="updateCategoryColor(${idx}, this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent shrink-0" />
+            <input type="text" value="${escapeHtml(cat.name)}" onblur="renameCategory(${idx}, this.value)" onkeydown="if(event.key==='Enter')this.blur();" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] text-xs font-semibold" />
+            <span class="text-[11px] font-semibold text-slate-400 shrink-0">${count} tâche(s)</span>
+            <button onclick="deleteCategory(${idx})" ${data.categories.length <= 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 disabled:opacity-30">Supprimer</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCategoryFromModal(e) {
+      e.preventDefault();
+      const name = document.getElementById('newCatNameInput').value.trim();
+      const color = document.getElementById('newCatColorInput').value;
+      if (!name) return;
+      if (data.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        showToast('Cette catégorie existe déjà', 'error');
+        return;
+      }
+      data.categories.push({ id: 'cat-' + Date.now(), name, color });
+      document.getElementById('newCatNameInput').value = '';
+      saveData();
+      renderCategoriesModalList();
+      renderFilterDropdowns();
+      renderTableView();
+      showToast(`Catégorie "${name}" ajoutée`, 'success');
+    }
+
+    function updateCategoryColor(idx, newColor) {
+      if (!data.categories[idx]) return;
+      data.categories[idx].color = newColor;
+      saveData();
+      renderTableView();
+    }
+
+    function renameCategory(idx, newName) {
+      const cat = data.categories[idx];
+      const trimmed = newName.trim();
+      if (!cat || !trimmed || trimmed === cat.name) return;
+      const oldName = cat.name;
+      cat.name = trimmed;
+      data.tasks.forEach(t => { if (t.category === oldName) t.category = trimmed; });
+      saveData();
+      renderFilterDropdowns();
+      renderTableView();
+      showToast(`Catégorie renommée en "${trimmed}"`, 'success');
+    }
+
+    function deleteCategory(idx) {
+      if (data.categories.length <= 1) return;
+      const removed = data.categories[idx];
+      data.categories.splice(idx, 1);
+      const fallback = data.categories[0].name;
+      data.tasks.forEach(t => { if (t.category === removed.name) t.category = fallback; });
+      saveData();
+      renderCategoriesModalList();
+      renderFilterDropdowns();
+      renderTableView();
+      showToast(`Catégorie "${removed.name}" supprimée`, 'info');
+    }
+
+    // =========================================================================
+    // 13. PROVIDERS VIEW & MODAL
+    // =========================================================================
+    function renderProvidersView() {
+      const container = document.getElementById('providersViewContainer');
+      if (data.providers.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-white dark:bg-[#181B28] border border-slate-200 dark:border-[#262A3D] rounded-2xl p-10 text-center text-sm text-slate-400">Aucun prestataire enregistré.</div>`;
+        return;
+      }
+
+      container.innerHTML = data.providers.map(p => {
+        const linkedTasks = data.tasks.filter(t => (t.provider || '').toLowerCase() === p.name.toLowerCase());
+        const openCount = linkedTasks.filter(t => t.status !== 'Terminé').length;
+        return `
+          <div class="bg-white dark:bg-[#181B28] border border-slate-200/80 dark:border-[#262A3D] rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-base text-slate-900 dark:text-white">${escapeHtml(p.name)}</h3>
+                  <p class="text-xs font-medium text-indigo-600 dark:text-indigo-400">${escapeHtml(p.domain || 'Services Généraux')}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${openCount > 0 ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-slate-100 text-slate-500 dark:bg-[#23273A] dark:text-slate-400'}">
+                  ${openCount} actif(s) / ${linkedTasks.length}
+                </span>
+              </div>
+
+              <div class="flex flex-col gap-1.5 mt-1 text-xs text-slate-600 dark:text-slate-300">
+                ${p.email ? `
+                  <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0F111A]">
+                    <span class="truncate">✉️ ${escapeHtml(p.email)}</span>
+                    <button onclick="copyProviderField('${escapeHtml(p.id)}', 'email')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0">Copier</button>
+                  </div>
+                ` : ''}
+                ${p.contact ? `
+                  <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0F111A]">
+                    <span class="truncate">📞 ${escapeHtml(p.contact)}</span>
+                    <button onclick="copyProviderField('${escapeHtml(p.id)}', 'contact')" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0">Copier</button>
+                  </div>
+                ` : ''}
+              </div>
+
+              ${p.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">${escapeHtml(p.notes)}</p>` : ''}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-[#23273A]">
+              <button
+                onclick="filterByProviderFromCard('${escapeHtml(p.id)}')"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 transition-colors"
+              >Voir les tâches (${linkedTasks.length})</button>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openProviderModal('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-[#23273A] text-slate-700 dark:text-slate-200">Modifier</button>
+                <button onclick="askDeleteProvider('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400">Supprimer</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyProviderField(provId, field) {
+      const p = data.providers.find(x => x.id === provId);
+      if (p && p[field]) copyToClipboard(p[field]);
+    }
+
+    function filterByProviderFromCard(provId) {
+      const p = data.providers.find(x => x.id === provId);
+      if (!p) return;
+      state.filterProvider = p.name;
+      state.view = 'table';
+      renderAll();
+    }
+
+    function openProviderModal(provId = null) {
+      const isEdit = !!provId;
+      const p = isEdit ? data.providers.find(x => x.id === provId) : null;
+      document.getElementById('providerModalTitle').textContent = isEdit ? `Modifier ${p.name}` : 'Nouveau prestataire';
+      document.getElementById('pId').value = isEdit ? p.id : '';
+      document.getElementById('pName').value = isEdit ? p.name : '';
+      document.getElementById('pDomain').value = isEdit ? p.domain : '';
+      document.getElementById('pEmail').value = isEdit ? p.email : '';
+      document.getElementById('pContact').value = isEdit ? p.contact : '';
+      document.getElementById('pNotes').value = isEdit ? p.notes : '';
+      const modal = document.getElementById('providerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('pName').focus(), 40);
+    }
+
+    function closeProviderModal() {
+      const modal = document.getElementById('providerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveProviderForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('pId').value;
+      const payload = {
+        name: document.getElementById('pName').value.trim(),
+        domain: document.getElementById('pDomain').value.trim(),
+        email: document.getElementById('pEmail').value.trim(),
+        contact: document.getElementById('pContact').value.trim(),
+        notes: document.getElementById('pNotes').value.trim()
+      };
+      if (!payload.name) return;
+
+      if (id) {
+        const p = data.providers.find(x => x.id === id);
+        if (p) {
+          const oldName = p.name;
+          Object.assign(p, payload);
+          if (oldName !== payload.name) {
+            data.tasks.forEach(t => { if (t.provider === oldName) t.provider = payload.name; });
+          }
+        }
+      } else {
+        data.providers.push({ id: 'prov-' + Date.now(), ...payload });
+      }
+      saveData();
+      closeProviderModal();
+      renderAll();
+      showToast(id ? 'Prestataire mis à jour' : `Prestataire "${payload.name}" ajouté`, 'success');
+    }
+
+    function askDeleteProvider(provId) {
+      const p = data.providers.find(x => x.id === provId);
+      if (!p) return;
+      openConfirmModal(
+        `Supprimer ${p.name} ?`,
+        `Ce prestataire sera retiré de l'annuaire (les tâches existantes resteront intactes).`,
+        () => {
+          data.providers = data.providers.filter(x => x.id !== provId);
+          saveData();
+          renderAll();
+          showToast(`Prestataire "${p.name}" supprimé`, 'info');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 14. EXECUTIVE REPORT / PDF & GENERIC CONFIRM MODAL
+    // =========================================================================
+    function openReportModal() {
+      const todayStr = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+      const activeFolders = data.folders.filter(f => !f.isArchive);
+      const activeTasks = data.tasks.filter(t => activeFolders.some(f => f.id === t.folderId));
+      const openTasks = activeTasks.filter(t => t.status !== 'Terminé');
+      const totalBudget = activeTasks.reduce((sum, t) => sum + (t.budget !== null ? Number(t.budget) : 0), 0);
+
+      let html = `
+        <div class="flex flex-col gap-5">
+          <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 dark:border-[#262A3D] pb-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Compte-rendu Services Généraux</p>
+              <h2 class="text-2xl font-extrabold mt-0.5">${escapeHtml(data.workspaceTitle)}</h2>
+              <p class="text-xs text-slate-500 mt-1 capitalize">Édité le ${escapeHtml(todayStr)}</p>
+            </div>
+            <div class="flex items-center gap-4 text-right">
+              <div><div class="text-xs text-slate-400">Sujets ouverts</div><div class="text-xl font-extrabold text-indigo-600">${openTasks.length}</div></div>
+              <div><div class="text-xs text-slate-400">Budget suivi</div><div class="text-xl font-extrabold">${formatEuro(totalBudget)} HT</div></div>
+            </div>
+          </div>
+      `;
+
+      activeFolders.forEach(folder => {
+        const fTasks = data.tasks.filter(t => t.folderId === folder.id);
+        html += `
+          <div>
+            <h3 class="font-bold text-sm uppercase tracking-wider mb-2 flex items-center gap-2" style="color:${escapeHtml(folder.color)};">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color:${escapeHtml(folder.color)};"></span>
+              ${escapeHtml(folder.name)} (${fTasks.length})
+            </h3>
+            <table class="w-full text-left border-collapse text-xs border border-slate-200 dark:border-[#262A3D]">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-[#0F111A] border-b border-slate-200 dark:border-[#262A3D]">
+                  <th class="p-2">Sujet</th>
+                  <th class="p-2">Priorité</th>
+                  <th class="p-2">Statut</th>
+                  <th class="p-2">Échéance</th>
+                  <th class="p-2">Prestataire</th>
+                  <th class="p-2">Prochaine action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-[#262A3D]">
+                ${fTasks.length === 0 ? '<tr><td colspan="6" class="p-3 text-center text-slate-400">Aucun sujet</td></tr>' : fTasks.map(t => `
+                  <tr>
+                    <td class="p-2 font-bold">${escapeHtml(t.title)}</td>
+                    <td class="p-2 whitespace-nowrap">${escapeHtml(t.priority)}</td>
+                    <td class="p-2 whitespace-nowrap">${escapeHtml(t.status)}</td>
+                    <td class="p-2 whitespace-nowrap">${t.dueDate ? formatDateFR(t.dueDate) : '—'}</td>
+                    <td class="p-2">${escapeHtml(t.provider || '—')}</td>
+                    <td class="p-2 text-slate-600 dark:text-slate-300">${escapeHtml(t.notes || '—')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      });
+
+      html += '</div>';
+      document.getElementById('reportContent').innerHTML = html;
+      const modal = document.getElementById('reportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReportModal() {
+      const modal = document.getElementById('reportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalDesc').textContent = desc;
+      state.pendingConfirmFn = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      state.pendingConfirmFn = null;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeConfirmAction() {
+      const fn = state.pendingConfirmFn;
+      closeConfirmModal();
+      if (typeof fn === 'function') fn();
+    }
+
+    // =========================================================================
+    // 15. EXPORTS (CSV, JSON) & IMPORT JSON
+    // =========================================================================
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportCSV() {
+      const headers = ['ID', 'Dossier', 'Catégorie', 'Sujet', 'Priorité', 'Statut', 'Échéance', 'Heure', 'Récurrence', 'Référent', 'Prestataire', 'Budget (€ HT)', 'Notes'];
+      const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const rows = data.tasks.map(t => {
+        const folder = data.folders.find(f => f.id === t.folderId);
+        return [
+          t.id,
+          folder ? folder.name : '',
+          t.category,
+          t.title,
+          t.priority,
+          t.status,
+          t.dueDate ? formatDateFR(t.dueDate) : '',
+          t.dueTime || '',
+          RECURRENCE_LABELS[t.recurrence] || '',
+          t.owner,
+          t.provider,
+          t.budget !== null ? t.budget : '',
+          t.notes
+        ].map(csvCell).join(';');
+      });
+      const csv = '\uFEFF' + [headers.map(csvCell).join(';'), ...rows].join('\r\n');
+      downloadFile(csv, `worklist-sg-${getTodayISO()}.csv`, 'text/csv;charset=utf-8');
+      showToast('📊 Export CSV téléchargé', 'success');
+    }
+
+    function exportJSON() {
+      data.lastBackupAt = new Date().toISOString();
+      saveData(true);
+      renderBackupBadge();
+      downloadFile(JSON.stringify(data, null, 2), `worklist-sg-backup-${getTodayISO()}.json`, 'application/json;charset=utf-8');
+      showToast('💾 Sauvegarde JSON téléchargée !', 'success');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          data = normalizeData(parsed);
+          data.lastBackupAt = new Date().toISOString();
+          saveData();
+          renderAll();
+          showToast('📂 Sauvegarde JSON importée avec succès !', 'success');
+        } catch (err) {
+          showToast('Fichier JSON invalide', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 15B. FULL CLOUD SYNC (GOOGLE APPS SCRIPT + GOOGLE DRIVE)
+    // =========================================================================
+    let cloudConfig = {
+      url: '',
+      token: '',
+      autoSync: true,
+      lastSyncAt: null
+    };
+
+    let cloudState = {
+      status: 'disconnected',
+      errorMsg: '',
+      debounceTimer: null
+    };
+
+    function isInPreviewIframe() {
+      try {
+        return window.self !== window.top || window.location.protocol === 'about:' || window.location.protocol === 'blob:';
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function generateRandomToken() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      let out = 'SG-';
+      for (let i = 0; i < 18; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function loadCloudConfig() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          cloudConfig = {
+            url: parsed.url || '',
+            token: parsed.token || generateRandomToken(),
+            autoSync: parsed.autoSync !== false,
+            lastSyncAt: parsed.lastSyncAt || null
+          };
+        } else {
+          cloudConfig.token = generateRandomToken();
+        }
+      } catch (e) {
+        cloudConfig.token = generateRandomToken();
+      }
+      cloudState.status = cloudConfig.url ? 'synced' : 'disconnected';
+    }
+
+    function saveCloudConfig() {
+      try {
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
+      } catch (e) {
+        console.warn('Impossible de sauver la config cloud:', e);
+      }
+    }
+
+    function renderCloudStatus() {
+      const badge = document.getElementById('cloudStatusBadge');
+      const headerBtn = document.getElementById('cloudHeaderBtn');
+      if (!badge || !headerBtn) return;
+
+      if (!cloudConfig.url) {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 dark:bg-[#23273A] dark:text-slate-300 transition-colors cursor-pointer';
+        badge.textContent = '☁️ Cloud : non configuré';
+        headerBtn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 dark:hover:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/60 transition-colors';
+        return;
+      }
+
+      if (cloudState.status === 'syncing') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300 transition-colors cursor-pointer';
+        badge.textContent = '🔄 Synchro Drive...';
+      } else if (cloudState.status === 'pending') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300 transition-colors cursor-pointer';
+        badge.textContent = '⏳ Envoi Cloud...';
+      } else if (cloudState.status === 'error') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300 transition-colors cursor-pointer';
+        badge.textContent = '⚠️ Erreur Cloud';
+      } else {
+        const timeStr = cloudConfig.lastSyncAt
+          ? new Date(cloudConfig.lastSyncAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+          : '';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 transition-colors cursor-pointer';
+        badge.textContent = timeStr ? `☁️ Drive OK · ${timeStr}` : '☁️ Drive connecté';
+      }
+
+      headerBtn.className = cloudState.status === 'error'
+        ? 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition-colors'
+        : 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 transition-colors';
+    }
+
+    function renderCloudModalStatus() {
+      const box = document.getElementById('cloudModalStatusBox');
+      const pushBtn = document.getElementById('cloudForcePushBtn');
+      const pullBtn = document.getElementById('cloudForcePullBtn');
+      const discBtn = document.getElementById('cloudDisconnectBtn');
+      const iframeWarn = document.getElementById('cloudIframeWarning');
+      if (!box) return;
+
+      if (iframeWarn) {
+        iframeWarn.classList.toggle('hidden', !isInPreviewIframe());
+      }
+
+      const hasUrl = !!cloudConfig.url;
+      pushBtn.disabled = !hasUrl;
+      pullBtn.disabled = !hasUrl;
+      pushBtn.classList.toggle('opacity-40', !hasUrl);
+      pullBtn.classList.toggle('opacity-40', !hasUrl);
+      discBtn.classList.toggle('hidden', !hasUrl);
+
+      if (!hasUrl) {
+        box.className = 'p-3.5 rounded-xl border border-slate-200 dark:border-[#262A3D] bg-slate-50 dark:bg-[#0F111A] text-slate-600 dark:text-slate-300 text-xs sm:text-sm';
+        box.innerHTML = '<span>⚪ <strong>Non connecté</strong> — Suivez le guide ci-dessous pour activer la sauvegarde automatique sur Google Drive.</span>';
+      } else if (cloudState.status === 'error') {
+        box.className = 'p-3.5 rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs sm:text-sm leading-relaxed';
+        box.innerHTML = `<span>⚠️ <strong>Erreur de synchronisation :</strong> ${escapeHtml(cloudState.errorMsg || 'Vérifiez votre URL /exec et votre clé secrète.')}</span>`;
+      } else {
+        const lastTxt = cloudConfig.lastSyncAt
+          ? new Date(cloudConfig.lastSyncAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : 'Jamais';
+        box.className = 'p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2';
+        box.innerHTML = `<span>✅ <strong>Connecté à Google Drive</strong> (${cloudConfig.autoSync ? 'synchro auto activée' : 'synchro manuelle'})</span><span class="text-[11px] font-semibold">Dernière synchro : ${lastTxt}</span>`;
+      }
+    }
+
+    function formatCloudFetchError(err) {
+      const msg = (err && err.message) ? err.message : String(err || '');
+      if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+        if (isInPreviewIframe()) {
+          return 'Failed to fetch — L\'aperçu intégré bloque les appels vers Google Drive. Téléchargez worklist-sg.html et ouvrez-le dans Chrome/Safari, ou cliquez sur « 🔍 Tester le lien » pour vérifier votre script.';
+        }
+        return 'Failed to fetch — Cliquez sur « 🔍 Tester le lien » : vérifiez que l\'URL finit par /exec et que « Qui a accès » est bien réglé sur « Tout le monde » (sur un compte Google pro, utilisez plutôt un Gmail perso).';
+      }
+      return msg || 'Impossible de joindre Google Apps Script.';
+    }
+
+    function testCloudUrlInNewTab() {
+      const url = document.getElementById('cloudUrlInput').value.trim();
+      const token = document.getElementById('cloudTokenInput').value.trim();
+      if (!url) {
+        showToast('Collez d\'abord votre URL /exec dans le champ ci-dessus', 'error');
+        return;
+      }
+      const sep = url.includes('?') ? '&' : '?';
+      window.open(`${url}${sep}token=${encodeURIComponent(token)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function generateAppsScriptCode(token) {
+      const safeToken = (token || 'MA-CLE-SECRETE').replace(/'/g, "\\'");
+      return `// =========================================================================
+// WORKLIST SG — Pont de sauvegarde automatique Google Drive (Apps Script)
+// =========================================================================
+const FILE_NAME = 'worklist-sg-cloud-backup.json';
+const SECRET_TOKEN = '${safeToken}';
+
+function getBackupFile() {
+  const files = DriveApp.getFilesByName(FILE_NAME);
+  return files.hasNext() ? files.next() : null;
+}
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// Lecture des données depuis Google Drive
+function doGet(e) {
+  try {
+    const token = (e && e.parameter && e.parameter.token) ? e.parameter.token : '';
+    if (token !== SECRET_TOKEN) {
+      return jsonOut({ ok: false, error: 'Clé secrète invalide' });
+    }
+    const file = getBackupFile();
+    if (!file) {
+      return jsonOut({ ok: true, empty: true, data: null });
+    }
+    const content = file.getBlob().getDataAsString('UTF-8');
+    return jsonOut({
+      ok: true,
+      empty: false,
+      data: JSON.parse(content),
+      updatedAt: file.getLastUpdated().toISOString()
+    });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.toString() });
+  }
+}
+
+// Écriture des données vers Google Drive (sans preflight CORS)
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    if (!payload || payload.token !== SECRET_TOKEN) {
+      return jsonOut({ ok: false, error: 'Clé secrète invalide' });
+    }
+    const jsonStr = JSON.stringify(payload.data, null, 2);
+    let file = getBackupFile();
+    if (file) {
+      file.setContent(jsonStr);
+    } else {
+      file = DriveApp.createFile(FILE_NAME, jsonStr, MimeType.PLAIN_TEXT);
+    }
+    return jsonOut({
+      ok: true,
+      updatedAt: new Date().toISOString(),
+      fileName: FILE_NAME
+    });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.toString() });
+  }
+}`;
+    }
+
+    function updateAppsScriptPreview() {
+      const tokenVal = document.getElementById('cloudTokenInput').value.trim();
+      document.getElementById('appsScriptCodePreview').textContent = generateAppsScriptCode(tokenVal);
+    }
+
+    function openCloudModal() {
+      document.getElementById('cloudUrlInput').value = cloudConfig.url || '';
+      document.getElementById('cloudTokenInput').value = cloudConfig.token || generateRandomToken();
+      document.getElementById('cloudAutoSyncInput').checked = cloudConfig.autoSync !== false;
+      updateAppsScriptPreview();
+      renderCloudModalStatus();
+
+      const modal = document.getElementById('cloudModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCloudModal() {
+      const modal = document.getElementById('cloudModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function regenerateCloudToken() {
+      document.getElementById('cloudTokenInput').value = generateRandomToken();
+      updateAppsScriptPreview();
+      showToast('Nouvelle clé générée (pensez à mettre à jour le script)', 'info');
+    }
+
+    function copyAppsScript() {
+      const code = document.getElementById('appsScriptCodePreview').textContent;
+      copyToClipboard(code);
+    }
+
+    async function saveCloudSettings(e) {
+      e.preventDefault();
+      const url = document.getElementById('cloudUrlInput').value.trim();
+      const token = document.getElementById('cloudTokenInput').value.trim();
+      const autoSync = document.getElementById('cloudAutoSyncInput').checked;
+
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        showToast('Veuillez coller une URL Google Apps Script valide (https://script.google.com/...)', 'error');
+        return;
+      }
+      if (url.endsWith('/dev')) {
+        showToast('Attention : utilisez l\'URL de déploiement qui finit par /exec (et non /dev)', 'error');
+        return;
+      }
+      if (!token) {
+        showToast('Veuillez renseigner une clé secrète', 'error');
+        return;
+      }
+
+      cloudConfig.url = url;
+      cloudConfig.token = token;
+      cloudConfig.autoSync = autoSync;
+      saveCloudConfig();
+
+      await pullFromCloud(false, true);
+      renderCloudModalStatus();
+    }
+
+    function disconnectCloud() {
+      if (cloudState.debounceTimer) clearTimeout(cloudState.debounceTimer);
+      cloudConfig.url = '';
+      cloudConfig.lastSyncAt = null;
+      cloudState.status = 'disconnected';
+      cloudState.errorMsg = '';
+      saveCloudConfig();
+      document.getElementById('cloudUrlInput').value = '';
+      renderCloudStatus();
+      renderCloudModalStatus();
+      showToast('Synchronisation Cloud déconnectée', 'info');
+    }
+
+    function scheduleCloudPush() {
+      if (!cloudConfig.url || !cloudConfig.autoSync) return;
+      cloudState.status = 'pending';
+      renderCloudStatus();
+      if (cloudState.debounceTimer) clearTimeout(cloudState.debounceTimer);
+      cloudState.debounceTimer = setTimeout(() => {
+        pushToCloud(true);
+      }, 1500);
+    }
+
+    async function pushToCloud(silent = false) {
+      if (!cloudConfig.url) return;
+      cloudState.status = 'syncing';
+      cloudState.errorMsg = '';
+      renderCloudStatus();
+
+      try {
+        const nowIso = new Date().toISOString();
+        data.updatedAt = data.updatedAt || nowIso;
+        data.lastBackupAt = nowIso;
+
+        const resp = await fetch(cloudConfig.url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            token: cloudConfig.token,
+            data: data
+          })
+        });
+
+        const result = await resp.json();
+        if (!result || !result.ok) {
+          throw new Error((result && result.error) || 'Réponse invalide du script');
+        }
+
+        cloudConfig.lastSyncAt = new Date().toISOString();
+        saveCloudConfig();
+        saveData(true);
+        cloudState.status = 'synced';
+        renderBackupBadge();
+        renderCloudStatus();
+        renderCloudModalStatus();
+        if (!silent) showToast('☁️ Sauvegardé sur Google Drive !', 'success');
+      } catch (err) {
+        console.error('Erreur pushToCloud:', err);
+        cloudState.status = 'error';
+        cloudState.errorMsg = formatCloudFetchError(err);
+        renderCloudStatus();
+        renderCloudModalStatus();
+        if (!silent) showToast('Erreur Cloud — voir le détail dans la fenêtre', 'error');
+      }
+    }
+
+    async function pullFromCloud(silent = false, smartMerge = false) {
+      if (!cloudConfig.url) return;
+      cloudState.status = 'syncing';
+      cloudState.errorMsg = '';
+      renderCloudStatus();
+
+      try {
+        const sep = cloudConfig.url.includes('?') ? '&' : '?';
+        const url = `${cloudConfig.url}${sep}token=${encodeURIComponent(cloudConfig.token)}&t=${Date.now()}`;
+        const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const result = await resp.json();
+
+        if (!result || !result.ok) {
+          throw new Error((result && result.error) || 'Clé invalide ou accès refusé');
+        }
+
+        if (result.empty || !result.data) {
+          await pushToCloud(true);
+          if (!silent) showToast('☁️ Fichier créé et synchronisé sur Google Drive !', 'success');
+          return;
+        }
+
+        const remoteData = normalizeData(result.data);
+        const remoteTime = remoteData.updatedAt ? new Date(remoteData.updatedAt).getTime() : 0;
+        const localTime = data.updatedAt ? new Date(data.updatedAt).getTime() : 0;
+
+        if (!smartMerge || remoteTime > localTime) {
+          data = remoteData;
+          data.lastBackupAt = new Date().toISOString();
+          saveData(true);
+          cloudConfig.lastSyncAt = new Date().toISOString();
+          saveCloudConfig();
+          cloudState.status = 'synced';
+          renderAll();
+          renderCloudModalStatus();
+          showToast('☁️ Worklist synchronisée depuis Google Drive', 'success');
+        } else if (localTime > remoteTime) {
+          await pushToCloud(true);
+          if (!silent) showToast('☁️ Vos modifications locales ont été envoyées sur Drive', 'success');
+        } else {
+          cloudConfig.lastSyncAt = new Date().toISOString();
+          saveCloudConfig();
+          cloudState.status = 'synced';
+          renderCloudStatus();
+          renderCloudModalStatus();
+          if (!silent) showToast('☁️ Déjà à jour avec Google Drive', 'success');
+        }
+      } catch (err) {
+        console.error('Erreur pullFromCloud:', err);
+        cloudState.status = 'error';
+        cloudState.errorMsg = formatCloudFetchError(err);
+        renderCloudStatus();
+        renderCloudModalStatus();
+        if (!silent) showToast('Erreur Cloud — voir le détail dans la fenêtre', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 16. KEYBOARD SHORTCUTS & BOOTSTRAP
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeConfirmModal();
+        closeDeleteFolderModal();
+        closeRecurrenceModal();
+        closeReportModal();
+        closeCloudModal();
+        closeTaskModal();
+        closeFolderModal();
+        closeCategoriesModal();
+        closeProviderModal();
+      }
+    });
+
+    function bootstrapApp() {
+      initTheme();
+      loadCloudConfig();
+      loadData();
+      renderAll();
+      if (cloudConfig.url && cloudConfig.autoSync) {
+        pullFromCloud(true, true);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
+  </script>
+</body>
+</html>
